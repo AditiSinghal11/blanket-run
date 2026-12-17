@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blanket Run</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; color: #1f2937; }
+    .card { border: 1px solid #d1d5db; border-radius: 10px; padding: 16px; margin: 12px 0; }
+    button { padding: 10px 14px; cursor: pointer; border-radius: 8px; border: 1px solid #1f2937; background: #fff; }
+    pre { background: #f6f6f6; padding: 12px; border-radius: 8px; overflow: auto; }
+    .muted { color: #4b5563; }
+  </style>
+</head>
+<body>
+  <h1>Blanket Run</h1>
+  <p class="muted">Cold winter nights: match donated blankets & jackets to shelters that need them.</p>
+
+  <div class="card">
+    <h2>API status</h2>
+    <button id="ping">Check API</button>
+    <p id="status">Not checked yet.</p>
+    <pre id="out"></pre>
+  </div>
+
+  <script>
+   
+  const API_URL = "https://24akho3qqaet445vdr4r3plgam0hcdvy.lambda-url.ap-south-1.on.aws/";
+    document.getElementById("ping").addEventListener("click", async () => {
+      const status = document.getElementById("status");
+      const out = document.getElementById("out");
+      status.textContent = "Calling API...";
+      out.textContent = "";
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        status.textContent = "API connected ✅";
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        status.textContent = "Could not reach API ❌";
+        out.textContent = String(err);
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
