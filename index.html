@@ -5,43 +5,318 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Blanket Run</title>
   <style>
-    body { font-family: system-ui, Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; color: #1f2937; }
-    .card { border: 1px solid #d1d5db; border-radius: 10px; padding: 16px; margin: 12px 0; }
-    button { padding: 10px 14px; cursor: pointer; border-radius: 8px; border: 1px solid #1f2937; background: #fff; }
-    pre { background: #f6f6f6; padding: 12px; border-radius: 8px; overflow: auto; }
-    .muted { color: #4b5563; }
+    :root { --bg:#f7fafc; --card:#ffffff; --ink:#1f2937; --muted:#5b6472; --line:#d7dde5; --accent:#0f766e; --warn:#b45309; --danger:#b91c1c; --ok:#166534; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+    h1 { margin: 0 0 6px; font-size: 2rem; }
+    h2 { margin: 0 0 10px; font-size: 1.1rem; }
+    h3 { margin: 0 0 8px; font-size: 1rem; }
+    p { margin: 6px 0; }
+    .muted { color: var(--muted); }
+    .hero { background: linear-gradient(135deg, #ecfeff, #f0fdf4); border:1px solid #cce8e5; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+    label { display:block; font-size: 0.9rem; margin: 8px 0 4px; color:#374151; }
+    input, select { width:100%; padding:10px; border:1px solid #cfd7e2; border-radius:8px; font: inherit; background:#fff; }
+    .row { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button { padding:10px 14px; border-radius:8px; border:1px solid #1f2937; background:#fff; color:#1f2937; cursor:pointer; font: inherit; }
+    button.primary { background: var(--accent); color:#fff; border-color: var(--accent); }
+    button.small { padding:6px 10px; font-size: 0.9rem; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top: 10px; }
+    .status { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background:#f3f4f6; border:1px solid #e5e7eb; }
+    .status.error { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
+    .status.ok { background:#f0fdf4; border-color:#bbf7d0; color:#166534; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; border:1px solid #d1d5db; background:#f9fafb; }
+    .pill.claimed { background:#fffbeb; border-color:#fcd34d; color:#92400e; }
+    .pill.delivered { background:#f0fdf4; border-color:#86efac; color:#166534; }
+    .pill.cancelled { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
+    .list { display:grid; gap:10px; }
+    .item { border:1px solid #e5e7eb; border-radius:10px; padding:10px; background:#fff; }
+    .meta { font-size: 0.9rem; color: var(--muted); }
+    .stockline { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px dashed #edf0f3; }
+    .stockline:last-child { border-bottom:none; }
+    .divider { height:1px; background:#e5e7eb; margin: 14px 0; }
+    .topbar { display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; }
+    .smallnote { font-size: 0.85rem; color: var(--muted); }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <h1>Blanket Run</h1>
-  <p class="muted">Cold winter nights: match donated blankets & jackets to shelters that need them.</p>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Blanket Run</h1>
+      <p class="muted">Cold winter nights: match donated blankets &amp; jackets from collection points to shelters that need them.</p>
+      <p class="smallnote"><strong>Hard part demo:</strong> try claiming the same last bundle from two tabs — one will succeed and the other will be blocked by a DynamoDB conditional update.</p>
+    </div>
 
-  <div class="card">
-    <h2>API status</h2>
-    <button id="ping">Check API</button>
-    <p id="status">Not checked yet.</p>
-    <pre id="out"></pre>
+    <div id="msg" class="status">Ready.</div>
+
+    <div class="grid" style="margin-top:14px;">
+      <div class="card">
+        <h2>Add collection point</h2>
+        <label>Point name</label>
+        <input id="pointName" placeholder="e.g., Community Hall" />
+        <label>Area</label>
+        <input id="pointArea" placeholder="e.g., Sector 12" />
+        <div class="row">
+          <div>
+            <label>Blankets available</label>
+            <input id="pointBlankets" type="number" min="0" value="5" />
+          </div>
+          <div>
+            <label>Jackets available</label>
+            <input id="pointJackets" type="number" min="0" value="3" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="addPoint()">Add point</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Add shelter need</h2>
+        <label>Shelter name</label>
+        <input id="shelterName" placeholder="e.g., Night Shelter A" />
+        <label>Area</label>
+        <input id="shelterArea" placeholder="e.g., Station Road" />
+        <div class="row">
+          <div>
+            <label>Blankets needed</label>
+            <input id="shelterBlankets" type="number" min="0" value="4" />
+          </div>
+          <div>
+            <label>Jackets needed</label>
+            <input id="shelterJackets" type="number" min="0" value="2" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="addShelter()">Add shelter</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Claim a bundle</h2>
+        <label>Volunteer name</label>
+        <input id="volunteerName" placeholder="e.g., Riya" />
+        <label>Collection point</label>
+        <select id="claimPoint"></select>
+        <label>Shelter</label>
+        <select id="claimShelter"></select>
+        <div class="row">
+          <div>
+            <label>Item</label>
+            <select id="claimItem">
+              <option value="blankets">Blankets</option>
+              <option value="jackets">Jackets</option>
+            </select>
+          </div>
+          <div>
+            <label>Quantity</label>
+            <input id="claimQty" type="number" min="1" value="1" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" onclick="claimBundle()">Claim bundle</button>
+          <button onclick="loadBoard()">Refresh board</button>
+        </div>
+        <p class="smallnote">Tip for demo: set stock to 2, open this page in two tabs, and claim 2 from both.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="topbar">
+      <h2 style="margin:0;">Live board</h2>
+      <button onclick="loadBoard()">Refresh</button>
+    </div>
+
+    <div class="grid" style="margin-top:12px;">
+      <div class="card">
+        <h3>Collection points (stock)</h3>
+        <div id="pointsList" class="list"><p class="muted">No points yet.</p></div>
+      </div>
+      <div class="card">
+        <h3>Shelters (needs tonight)</h3>
+        <div id="sheltersList" class="list"><p class="muted">No shelters yet.</p></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h3>Claims</h3>
+      <div id="claimsList" class="list"><p class="muted">No claims yet.</p></div>
+    </div>
   </div>
 
   <script>
-   
-  const API_URL = "https://24akho3qqaet445vdr4r3plgam0hcdvy.lambda-url.ap-south-1.on.aws/";
-    document.getElementById("ping").addEventListener("click", async () => {
-      const status = document.getElementById("status");
-      const out = document.getElementById("out");
-      status.textContent = "Calling API...";
-      out.textContent = "";
-      try {
-        const res = await fetch(API_URL);
-        const data = await res.json();
-        status.textContent = "API connected ✅";
-        out.textContent = JSON.stringify(data, null, 2);
-      } catch (err) {
-        status.textContent = "Could not reach API ❌";
-        out.textContent = String(err);
-        console.error(err);
+    // PASTE your Lambda Function URL here (keep the quotes)
+    const API_URL = "https://24akho3qqaet445vdr4r3plgam0hcdvy.lambda-url.ap-south-1.on.aws/";
+
+    const msgEl = document.getElementById('msg');
+    function setMsg(text, type='') {
+      msgEl.className = 'status' + (type ? ' ' + type : '');
+      msgEl.textContent = text;
+    }
+
+    async function api(action, payload = {}) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ...payload })
+      });
+      const data = await res.json().catch(() => ({ ok: false, error: 'Invalid JSON response' }));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || ('Request failed: ' + res.status));
       }
-    });
+      return data;
+    }
+
+    function val(id) { return document.getElementById(id).value; }
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function addPoint() {
+      try {
+        setMsg('Adding collection point...');
+        const data = await api('create_point', {
+          name: val('pointName'), area: val('pointArea'),
+          blankets: Number(val('pointBlankets')), jackets: Number(val('pointJackets'))
+        });
+        setMsg(data.msg || 'Point created.', 'ok');
+        document.getElementById('pointName').value = '';
+        document.getElementById('pointArea').value = '';
+        await loadBoard();
+      } catch (e) { setMsg(e.message, 'error'); }
+    }
+
+    async function addShelter() {
+      try {
+        setMsg('Adding shelter need...');
+        const data = await api('create_shelter', {
+          name: val('shelterName'), area: val('shelterArea'),
+          blanketsNeeded: Number(val('shelterBlankets')), jacketsNeeded: Number(val('shelterJackets'))
+        });
+        setMsg(data.msg || 'Shelter created.', 'ok');
+        document.getElementById('shelterName').value = '';
+        document.getElementById('shelterArea').value = '';
+        await loadBoard();
+      } catch (e) { setMsg(e.message, 'error'); }
+    }
+
+    async function claimBundle() {
+      try {
+        setMsg('Claiming bundle...');
+        const data = await api('claim_bundle', {
+          pointId: val('claimPoint'),
+          shelterId: val('claimShelter'),
+          item: val('claimItem'),
+          qty: Number(val('claimQty')),
+          volunteer: val('volunteerName')
+        });
+        setMsg(data.msg || 'Claimed.', 'ok');
+        await loadBoard();
+      } catch (e) { setMsg(e.message, 'error'); await loadBoard(); }
+    }
+
+    async function cancelClaim(claimId) {
+      try {
+        setMsg('Cancelling claim...');
+        const data = await api('cancel_claim', { claimId });
+        setMsg(data.msg || 'Cancelled.', 'ok');
+        await loadBoard();
+      } catch (e) { setMsg(e.message, 'error'); await loadBoard(); }
+    }
+
+    async function markDelivered(claimId) {
+      try {
+        setMsg('Marking delivered...');
+        const data = await api('mark_delivered', { claimId });
+        setMsg(data.msg || 'Delivered.', 'ok');
+        await loadBoard();
+      } catch (e) { setMsg(e.message, 'error'); await loadBoard(); }
+    }
+
+    function renderPoints(points) {
+      const el = document.getElementById('pointsList');
+      if (!points.length) { el.innerHTML = '<p class="muted">No points yet.</p>'; return; }
+      el.innerHTML = points.map(p => `
+        <div class="item">
+          <strong>${escapeHtml(p.name)}</strong> <span class="meta">(${escapeHtml(p.area)})</span>
+          <div class="meta">ID: ${escapeHtml(p.id)}</div>
+          ${['blankets','jackets'].map(item => {
+            const s = p.stock[item] || {available:0,reserved:0};
+            return `<div class="stockline"><span>${item}</span><span><strong>${s.available}</strong> available · ${s.reserved} reserved</span></div>`;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    function renderShelters(shelters) {
+      const el = document.getElementById('sheltersList');
+      if (!shelters.length) { el.innerHTML = '<p class="muted">No shelters yet.</p>'; return; }
+      el.innerHTML = shelters.map(s => `
+        <div class="item">
+          <strong>${escapeHtml(s.name)}</strong> <span class="meta">(${escapeHtml(s.area)})</span>
+          <div class="meta">ID: ${escapeHtml(s.id)}</div>
+          ${['blankets','jackets'].map(item => {
+            const n = s.needs[item] || {needed:0,pledged:0,received:0};
+            const remaining = Math.max(0, n.needed - n.pledged - n.received);
+            return `<div class="stockline"><span>${item}</span><span><strong>${remaining}</strong> still needed · ${n.pledged} pledged · ${n.received} received</span></div>`;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    function renderClaims(claims, points, shelters) {
+      const el = document.getElementById('claimsList');
+      if (!claims.length) { el.innerHTML = '<p class="muted">No claims yet.</p>'; return; }
+      const pMap = Object.fromEntries(points.map(p => [p.id, p]));
+      const sMap = Object.fromEntries(shelters.map(s => [s.id, s]));
+      el.innerHTML = claims.map(c => {
+        const pName = pMap[c.pointId]?.name || c.pointId;
+        const sName = sMap[c.shelterId]?.name || c.shelterId;
+        const status = (c.status || '').toLowerCase();
+        const buttons = status === 'claimed'
+          ? `<div class="actions"><button class="small" onclick="markDelivered('${escapeHtml(c.claimId)}')">Mark delivered</button><button class="small" onclick="cancelClaim('${escapeHtml(c.claimId)}')">Cancel</button></div>`
+          : '';
+        return `
+          <div class="item">
+            <div><strong>${escapeHtml(c.volunteer || 'Volunteer')}</strong> claimed <strong>${c.qty} ${escapeHtml(c.item)}</strong></div>
+            <div class="meta">${escapeHtml(pName)} → ${escapeHtml(sName)}</div>
+            <div class="meta">Claim ID: ${escapeHtml(c.claimId)} · <span class="pill ${status}">${escapeHtml(c.status)}</span></div>
+            ${buttons}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function fillSelects(points, shelters) {
+      const pointSel = document.getElementById('claimPoint');
+      const shelterSel = document.getElementById('claimShelter');
+      const prevPoint = pointSel.value;
+      const prevShelter = shelterSel.value;
+      pointSel.innerHTML = points.length ? points.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.area)})</option>`).join('') : '<option value="">No points yet</option>';
+      shelterSel.innerHTML = shelters.length ? shelters.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.area)})</option>`).join('') : '<option value="">No shelters yet</option>';
+      if ([...pointSel.options].some(o => o.value === prevPoint)) pointSel.value = prevPoint;
+      if ([...shelterSel.options].some(o => o.value === prevShelter)) shelterSel.value = prevShelter;
+    }
+
+    async function loadBoard() {
+      try {
+        const data = await api('list_board', {});
+        renderPoints(data.points || []);
+        renderShelters(data.shelters || []);
+        renderClaims(data.claims || [], data.points || [], data.shelters || []);
+        fillSelects(data.points || [], data.shelters || []);
+        setMsg('Board updated.', 'ok');
+      } catch (e) {
+        setMsg('Could not load board: ' + e.message, 'error');
+      }
+    }
+
+    loadBoard();
   </script>
 </body>
 </html>
