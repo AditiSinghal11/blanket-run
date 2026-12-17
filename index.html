@@ -177,19 +177,17 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
-    async function addPoint() {
-      try {
-        setMsg('Adding collection point...');
-        const data = await api('create_point', {
-          name: val('pointName'), area: val('pointArea'),
-          blankets: Number(val('pointBlankets')), jackets: Number(val('pointJackets'))
-        });
-        setMsg(data.msg || 'Point created.', 'ok');
-        document.getElementById('pointName').value = '';
-        document.getElementById('pointArea').value = '';
-        await loadBoard();
-      } catch (e) { setMsg(e.message, 'error'); }
-    }
+    async function loadBoard() {
+  try {
+    const data = await api('list_board', {});
+    renderPoints(data.points || []);
+    renderShelters(data.shelters || []);
+    renderClaims(data.claims || [], data.points || [], data.shelters || []);
+    fillSelects(data.points || [], data.shelters || []);
+  } catch (e) {
+    setMsg('Could not load board: ' + e.message, 'error');
+  }
+}
 
     async function addShelter() {
       try {
