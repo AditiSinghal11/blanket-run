@@ -3,320 +3,486 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Blanket Run</title>
+  <title>Blanket Run | Cold-Night Relief Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#f7fafc; --card:#ffffff; --ink:#1f2937; --muted:#5b6472; --line:#d7dde5; --accent:#0f766e; --warn:#b45309; --danger:#b91c1c; --ok:#166534; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Arial, sans-serif; background:var(--bg); color:var(--ink); }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
-    h1 { margin: 0 0 6px; font-size: 2rem; }
-    h2 { margin: 0 0 10px; font-size: 1.1rem; }
-    h3 { margin: 0 0 8px; font-size: 1rem; }
-    p { margin: 6px 0; }
-    .muted { color: var(--muted); }
-    .hero { background: linear-gradient(135deg, #ecfeff, #f0fdf4); border:1px solid #cce8e5; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
-    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
-    label { display:block; font-size: 0.9rem; margin: 8px 0 4px; color:#374151; }
-    input, select { width:100%; padding:10px; border:1px solid #cfd7e2; border-radius:8px; font: inherit; background:#fff; }
-    .row { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    button { padding:10px 14px; border-radius:8px; border:1px solid #1f2937; background:#fff; color:#1f2937; cursor:pointer; font: inherit; }
-    button.primary { background: var(--accent); color:#fff; border-color: var(--accent); }
-    button.small { padding:6px 10px; font-size: 0.9rem; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top: 10px; }
-    .status { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background:#f3f4f6; border:1px solid #e5e7eb; }
-    .status.error { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
-    .status.ok { background:#f0fdf4; border-color:#bbf7d0; color:#166534; }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; border:1px solid #d1d5db; background:#f9fafb; }
-    .pill.claimed { background:#fffbeb; border-color:#fcd34d; color:#92400e; }
-    .pill.delivered { background:#f0fdf4; border-color:#86efac; color:#166534; }
-    .pill.cancelled { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
-    .list { display:grid; gap:10px; }
-    .item { border:1px solid #e5e7eb; border-radius:10px; padding:10px; background:#fff; }
-    .meta { font-size: 0.9rem; color: var(--muted); }
-    .stockline { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px dashed #edf0f3; }
-    .stockline:last-child { border-bottom:none; }
-    .divider { height:1px; background:#e5e7eb; margin: 14px 0; }
-    .topbar { display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap; }
-    .smallnote { font-size: 0.85rem; color: var(--muted); }
-    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    :root{
+      --bg:#0a1020; --bg2:#121c34; --panel:#121c31f2; --panel2:#17233d;
+      --line:#2a3a5f; --line2:#3a527f; --ink:#eff5ff; --muted:#aab9d6;
+      --warm:#ffbf69; --warm2:#ff8f42; --teal:#4ee0cf; --teal2:#1fb7a8;
+      --rose:#ff7f95; --good:#66d79a; --blue:#8cc2ff;
+      --shadow:0 14px 40px rgba(0,0,0,.32); --r:20px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"DM Sans",system-ui,Arial,sans-serif;color:var(--ink);background:
+      radial-gradient(900px 420px at 8% -5%, #2a4d8a55, transparent 60%),
+      radial-gradient(700px 380px at 92% 0%, #13806f44, transparent 60%),
+      linear-gradient(180deg,#09101f 0%,#0d1629 50%,#0a1020 100%);min-height:100vh;overflow-x:hidden}
+    .snow,.snow:before,.snow:after{position:fixed;inset:-200px 0 0 0;content:"";pointer-events:none;background-image:
+      radial-gradient(2px 2px at 20px 30px,#fff8,transparent),
+      radial-gradient(2px 2px at 100px 80px,#fff6,transparent),
+      radial-gradient(1.5px 1.5px at 160px 120px,#fff7,transparent),
+      radial-gradient(2px 2px at 60px 160px,#fffa,transparent);
+      background-size:220px 220px;animation:snow 18s linear infinite;opacity:.35}
+    .snow:before{animation-duration:26s;opacity:.22;transform:translateX(40px)}
+    .snow:after{animation-duration:34s;opacity:.16;transform:translateX(-30px)}
+    @keyframes snow{to{transform:translateY(220px)}}
+    .wrap{max-width:1320px;margin:0 auto;padding:24px 16px 56px;position:relative}
+    h1,h2,h3,h4{font-family:"Sora",system-ui,sans-serif;margin:0}
+    .top{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#ffd28a,#ff8f42);box-shadow:0 10px 24px rgba(255,143,66,.28)}
+    .brand p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+    .top-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill-live{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;border-radius:999px;background:#101a31;border:1px solid var(--line2);font-size:.86rem}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 6px rgba(102,215,154,.12);animation:pulse 1.8s infinite}
+    @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(102,215,154,0)}100%{box-shadow:0 0 0 0 rgba(102,215,154,0)}}
+    .panel{background:linear-gradient(180deg,rgba(23,35,61,.94),rgba(13,21,40,.94));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+    .hero{display:grid;grid-template-columns:1.35fr .95fr;gap:18px;margin-bottom:18px}
+    .hero-main{padding:28px;position:relative;overflow:hidden}
+    .hero-main:after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffd28a55,#ff8f4200 72%)}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;background:#182a4a;border:1px solid #35507f;color:#d5e8ff;font-size:.8rem;font-weight:700;margin-bottom:14px}
+    .hero h2{font-size:clamp(1.9rem,4.2vw,3.2rem);line-height:1.08;letter-spacing:-.03em;max-width:860px}
+    .hero h2 .warm{color:#ffd08a}
+    .hero p{color:var(--muted);font-size:1.02rem;line-height:1.75;max-width:800px;margin:14px 0 0}
+    .story{margin-top:18px;padding:14px 16px;border-radius:16px;background:#101a2f;border:1px solid #30476f;color:#dbe8fb;display:flex;gap:12px}
+    .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+    .hero-side{padding:22px}
+    .hero-side p{color:var(--muted);font-size:.92rem;line-height:1.65;margin:8px 0 14px}
+    .steps{display:grid;gap:10px}
+    .step{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed #314666}
+    .step:last-child{border-bottom:none;padding-bottom:0}
+    .step-n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#1a2d4d;border:1px solid #3a5a86;color:#a7d6ff;font-weight:800;font-size:.8rem;flex:0 0 auto}
+    .step b{display:block;font-size:.92rem;margin-bottom:2px}
+    .step span{color:var(--muted);font-size:.83rem;line-height:1.5}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+    .stat{padding:18px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,#17233f,#121c33);box-shadow:var(--shadow)}
+    .stat-l{color:var(--muted);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+    .stat-v{font-size:2rem;font-weight:800;margin-top:8px;letter-spacing:-.03em}
+    .stat-n{margin-top:6px;color:#9fb2ce;font-size:.82rem}
+    .stat.warm .stat-v{color:#ffd08a}.stat.teal .stat-v{color:#86ece1}.stat.blue .stat-v{color:#b1d6ff}.stat.good .stat-v{color:#98e8be}
+    .main{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+    .stack{display:grid;gap:18px}
+    .card{padding:20px}
+    .card-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap}
+    .card-t{display:flex;gap:12px;align-items:flex-start}
+    .icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#1a2a47;border:1px solid #34527e;flex:0 0 auto}
+    .icon.warm{background:#3a2a14;border-color:#6b4a1f}.icon.teal{background:#132f35;border-color:#26656a}.icon.rose{background:#3a1d27;border-color:#6f3548}
+    .sub{margin:4px 0 0;color:var(--muted);font-size:.88rem;line-height:1.55}
+    .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field.full{grid-column:1/-1}
+    label{font-size:.82rem;font-weight:700;color:#d8e6fb}
+    input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid #365075;background:#0f1930;color:var(--ink);font:inherit;outline:none;transition:.18s border,.18s box-shadow}
+    input::placeholder{color:#8193b2}
+    input:focus,select:focus{border-color:#68bbff;box-shadow:0 0 0 4px rgba(104,187,255,.12)}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button{border:none;font:inherit;cursor:pointer;border-radius:12px;padding:12px 16px;font-weight:800;transition:.18s transform,.18s opacity,.18s box-shadow}
+    button:hover{transform:translateY(-1px)} button:active{transform:translateY(0)}
+    .b-warm{background:linear-gradient(135deg,var(--warm),var(--warm2));color:#2a1700;box-shadow:0 8px 18px rgba(255,143,66,.2)}
+    .b-teal{background:linear-gradient(135deg,#58e2d4,#22b8aa);color:#052c2a;box-shadow:0 8px 18px rgba(78,224,207,.16)}
+    .b-ghost{background:#162540;color:#e7f0ff;border:1px solid #39537d}
+    .b-small{padding:8px 11px;font-size:.8rem;border-radius:10px;font-weight:700}
+    .b-danger{background:#3a1f2a;color:#ffd7de;border:1px solid #6f3a4a}
+    .b-good{background:#183628;color:#dbffe9;border:1px solid #317054}
+    .board{padding:20px;margin-top:18px}
+    .board-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .board-col h4{margin:0 0 10px;font-size:.95rem;color:#deebff;display:flex;align-items:center;gap:8px}
+    .badge{font-size:.72rem;padding:4px 8px;border-radius:999px;background:#182743;border:1px solid #334b72;color:#bed3ef}
+    .list{display:grid;gap:12px}
+    .empty{padding:22px 16px;border:1px dashed #3a527a;border-radius:14px;color:#98abc8;text-align:center;background:#0f1930;font-size:.9rem;line-height:1.6}
+    .item{padding:14px;border-radius:16px;background:#111c33;border:1px solid #2b3c5e;transition:.18s border,.18s transform}
+    .item:hover{border-color:#4a6998}
+    .item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+    .item-name{font-weight:800;font-size:.98rem;margin:0}
+    .item-meta{color:var(--muted);font-size:.8rem;margin-top:3px}
+    .chip{font-size:.7rem;color:#a2b8d8;background:#182743;border:1px solid #314a71;padding:5px 8px;border-radius:999px;white-space:nowrap}
+    .res{margin-top:10px}
+    .res-h{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;margin-bottom:6px;color:#d9e8fb}
+    .res-h span:last-child{color:#b2cae8}
+    .bar{height:9px;background:#223250;border-radius:999px;overflow:hidden;border:1px solid #314665}
+    .bar>i{display:block;height:100%;width:0%;border-radius:999px;transition:width .5s ease}
+    .bar .warm{background:linear-gradient(90deg,#ffc06a,#ff8f42)}
+    .bar .teal{background:linear-gradient(90deg,#6ae8da,#2ab8aa)}
+    .bar .good{background:linear-gradient(90deg,#83e9b0,#46c07a)}
+    .res-f{margin-top:5px;font-size:.74rem;color:#97aac9}
+    .claim{padding:14px;border-radius:16px;background:#111c33;border:1px solid #2b3c5e;display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+    .claim-title{font-weight:800;margin:0;font-size:.96rem;line-height:1.45}
+    .claim-title .qty{color:#ffd08a}
+    .claim-route{margin-top:6px;color:#ccdaee;font-size:.84rem}
+    .claim-meta{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .status-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:.72rem;font-weight:800}
+    .status-pill.claimed{background:#3a2d12;color:#ffd98f;border:1px solid #745720}
+    .status-pill.delivered{background:#163525;color:#a0f2c2;border:1px solid #2f6f4e}
+    .status-pill.cancelled{background:#3a1f28;color:#ffc4cd;border:1px solid #733b4a}
+    .muted-pill{background:#182743;color:#b9cce8;border:1px solid #334c73;padding:5px 10px;border-radius:999px;font-size:.72rem}
+    .claim-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .toast-wrap{position:fixed;top:18px;right:18px;width:min(420px,calc(100vw - 36px));display:grid;gap:10px;z-index:60}
+    .toast{padding:14px 16px;border-radius:14px;border:1px solid #36527f;background:#14213bf2;backdrop-filter:blur(8px);box-shadow:0 10px 24px rgba(0,0,0,.28);animation:tin .2s ease}
+    .toast.ok{border-color:#307a58;background:#122a20f2}
+    .toast.error{border-color:#7d3d4d;background:#2a1720f2}
+    .toast .tt{font-weight:800;font-size:.84rem;margin-bottom:4px}
+    .toast .tm{font-size:.86rem;line-height:1.55;color:#ebf2ff}
+    @keyframes tin{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .footer{margin-top:20px;padding:16px 4px;color:#96aacb;font-size:.83rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .aws{display:flex;gap:8px;flex-wrap:wrap}
+    .aws span{padding:6px 10px;border-radius:999px;background:#121d34;border:1px solid #31486f;color:#d2e3f9;font-size:.75rem;font-weight:700}
+    @media (max-width:1100px){.hero,.main,.board-cols{grid-template-columns:1fr}}
+    @media (max-width:800px){.stats,.form{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}}
+    @media (max-width:560px){.stats{grid-template-columns:1fr}.claim{flex-direction:column}.claim-actions{justify-content:flex-start}}
   </style>
 </head>
 <body>
+  <div class="snow"></div>
+  <div class="toast-wrap" id="toastWrap"></div>
   <div class="wrap">
-    <div class="hero">
-      <h1>Blanket Run</h1>
-      <p class="muted">Cold winter nights: match donated blankets &amp; jackets from collection points to shelters that need them.</p>
-      <p class="smallnote"><strong>Hard part demo:</strong> try claiming the same last bundle from two tabs — one will succeed and the other will be blocked by a DynamoDB conditional update.</p>
-    </div>
-
-    <div id="msg" class="status">Ready.</div>
-
-    <div class="grid" style="margin-top:14px;">
-      <div class="card">
-        <h2>Add collection point</h2>
-        <label>Point name</label>
-        <input id="pointName" placeholder="e.g., Community Hall" />
-        <label>Area</label>
-        <input id="pointArea" placeholder="e.g., Sector 12" />
-        <div class="row">
-          <div>
-            <label>Blankets available</label>
-            <input id="pointBlankets" type="number" min="0" value="5" />
-          </div>
-          <div>
-            <label>Jackets available</label>
-            <input id="pointJackets" type="number" min="0" value="3" />
-          </div>
-        </div>
-        <div class="actions">
-          <button class="primary" onclick="addPoint()">Add point</button>
+    <div class="top">
+      <div class="brand">
+        <div class="logo">🧣</div>
+        <div>
+          <h1>Blanket Run</h1>
+          <p>Cold-night relief coordination, made reliable.</p>
         </div>
       </div>
-
-      <div class="card">
-        <h2>Add shelter need</h2>
-        <label>Shelter name</label>
-        <input id="shelterName" placeholder="e.g., Night Shelter A" />
-        <label>Area</label>
-        <input id="shelterArea" placeholder="e.g., Station Road" />
-        <div class="row">
-          <div>
-            <label>Blankets needed</label>
-            <input id="shelterBlankets" type="number" min="0" value="4" />
-          </div>
-          <div>
-            <label>Jackets needed</label>
-            <input id="shelterJackets" type="number" min="0" value="2" />
-          </div>
-        </div>
-        <div class="actions">
-          <button class="primary" onclick="addShelter()">Add shelter</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Claim a bundle</h2>
-        <label>Volunteer name</label>
-        <input id="volunteerName" placeholder="e.g., Riya" />
-        <label>Collection point</label>
-        <select id="claimPoint"></select>
-        <label>Shelter</label>
-        <select id="claimShelter"></select>
-        <div class="row">
-          <div>
-            <label>Item</label>
-            <select id="claimItem">
-              <option value="blankets">Blankets</option>
-              <option value="jackets">Jackets</option>
-            </select>
-          </div>
-          <div>
-            <label>Quantity</label>
-            <input id="claimQty" type="number" min="1" value="1" />
-          </div>
-        </div>
-        <div class="actions">
-          <button class="primary" onclick="claimBundle()">Claim bundle</button>
-          <button onclick="loadBoard()">Refresh board</button>
-        </div>
-        <p class="smallnote">Tip for demo: set stock to 2, open this page in two tabs, and claim 2 from both.</p>
+      <div class="top-actions">
+        <div class="pill-live"><span class="dot"></span><span id="liveText">Live AWS board</span></div>
+        <button class="b-ghost b-small" onclick="copyLink()">🔗 Copy live link</button>
+        <button class="b-ghost b-small" onclick="loadBoard(true)">↻ Refresh</button>
       </div>
     </div>
 
-    <div class="divider"></div>
-
-    <div class="topbar">
-      <h2 style="margin:0;">Live board</h2>
-      <button onclick="loadBoard()">Refresh</button>
-    </div>
-
-    <div class="grid" style="margin-top:12px;">
-      <div class="card">
-        <h3>Collection points (stock)</h3>
-        <div id="pointsList" class="list"><p class="muted">No points yet.</p></div>
+    <section class="hero">
+      <div class="panel hero-main">
+        <div class="eyebrow">❄️ Winter Hacks 2026 · One person, one winter moment</div>
+        <h2>Get the <span class="warm">right warmth</span> to the right shelter, tonight.</h2>
+        <p>On freezing winter nights, volunteers collect blankets and jackets fast — but coordination breaks. Blanket Run is a live board that matches stock to real shelter needs, with claim tracking that stays accurate even when two volunteers act at once.</p>
+        <div class="story">
+          <div style="font-size:22px;line-height:1">🚐</div>
+          <div><strong>Riya’s moment:</strong> she’s a volunteer on a cold-night blanket drive. One shelter is short, another has extras — and two volunteers try to claim the same bundle. Blanket Run blocks the double-claim so no shelter is left waiting.</div>
+        </div>
+        <div class="hero-actions">
+          <button class="b-warm" onclick="loadDemoScenario()" id="btnDemo">✨ Load winter demo scenario</button>
+          <button class="b-ghost" onclick="copyDemoScript()">📋 Copy demo script</button>
+        </div>
       </div>
-      <div class="card">
-        <h3>Shelters (needs tonight)</h3>
-        <div id="sheltersList" class="list"><p class="muted">No shelters yet.</p></div>
+      <div class="panel hero-side">
+        <h3>How it works (no digging around)</h3>
+        <p>Everything is on this one screen. Add stock, add needs, claim a bundle, and track delivery.</p>
+        <div class="steps">
+          <div class="step"><div class="step-n">1</div><div><b>Add stock & needs</b><span>Log collection points and tonight’s shelter requests.</span></div></div>
+          <div class="step"><div class="step-n">2</div><div><b>Claim a bundle</b><span>A volunteer reserves blankets/jackets for a shelter.</span></div></div>
+          <div class="step"><div class="step-n">3</div><div><b>Deliver safely</b><span>Mark delivered or cancel. DynamoDB keeps counts accurate.</span></div></div>
+        </div>
+        <div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:#101a2f;border:1px solid #30476f;color:#cfe0fb;font-size:.84rem;line-height:1.6">
+          <strong style="color:#ffd08a">Hard-part demo:</strong> open this link in 2 tabs, try claiming the same last bundle — one succeeds, the other is blocked.
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card" style="margin-top:14px;">
-      <h3>Claims</h3>
-      <div id="claimsList" class="list"><p class="muted">No claims yet.</p></div>
+    <section class="stats">
+      <div class="stat warm"><div class="stat-l">Blankets available</div><div class="stat-v" id="statBlankets">0</div><div class="stat-n">Ready at collection points</div></div>
+      <div class="stat teal"><div class="stat-l">Jackets available</div><div class="stat-v" id="statJackets">0</div><div class="stat-n">Ready for pickup</div></div>
+      <div class="stat blue"><div class="stat-l">Shelters needing help</div><div class="stat-v" id="statShelters">0</div><div class="stat-n">With unmet winter needs</div></div>
+      <div class="stat good"><div class="stat-l">Items delivered</div><div class="stat-v" id="statDelivered">0</div><div class="stat-n">Marked as received</div></div>
+    </section>
+
+    <section class="main">
+      <div class="stack">
+        <div class="panel card">
+          <div class="card-h"><div class="card-t"><div class="icon warm">📦</div><div><h3>Add collection point</h3><p class="sub">Where donations are available right now.</p></div></div></div>
+          <div class="form">
+            <div class="field"><label for="pointName">Point name</label><input id="pointName" placeholder="e.g., Community Hall" /></div>
+            <div class="field"><label for="pointArea">Area</label><input id="pointArea" placeholder="e.g., Sector 12" /></div>
+            <div class="field"><label for="pointBlankets">Blankets available</label><input id="pointBlankets" type="number" min="0" value="5" /></div>
+            <div class="field"><label for="pointJackets">Jackets available</label><input id="pointJackets" type="number" min="0" value="3" /></div>
+          </div>
+          <div class="btn-row"><button class="b-warm" id="btnAddPoint" onclick="addPoint()">+ Add collection point</button></div>
+        </div>
+
+        <div class="panel card">
+          <div class="card-h"><div class="card-t"><div class="icon teal">🏠</div><div><h3>Add shelter need</h3><p class="sub">What a shelter needs tonight.</p></div></div></div>
+          <div class="form">
+            <div class="field"><label for="shelterName">Shelter name</label><input id="shelterName" placeholder="e.g., Night Shelter A" /></div>
+            <div class="field"><label for="shelterArea">Area</label><input id="shelterArea" placeholder="e.g., Station Road" /></div>
+            <div class="field"><label for="shelterBlankets">Blankets needed</label><input id="shelterBlankets" type="number" min="0" value="4" /></div>
+            <div class="field"><label for="shelterJackets">Jackets needed</label><input id="shelterJackets" type="number" min="0" value="2" /></div>
+          </div>
+          <div class="btn-row"><button class="b-teal" id="btnAddShelter" onclick="addShelter()">+ Add shelter need</button></div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel card" id="claimCard">
+          <div class="card-h">
+            <div class="card-t"><div class="icon rose">🤝</div><div><h3>Claim a delivery bundle</h3><p class="sub">Reserve stock for a shelter. Double-claims are blocked atomically.</p></div></div>
+            <span class="badge">⚡ DynamoDB atomic protection</span>
+          </div>
+          <div class="form">
+            <div class="field full"><label for="volunteerName">Volunteer name</label><input id="volunteerName" placeholder="e.g., Riya" /></div>
+            <div class="field"><label for="claimPoint">Collection point</label><select id="claimPoint"></select></div>
+            <div class="field"><label for="claimShelter">Shelter</label><select id="claimShelter"></select></div>
+            <div class="field"><label for="claimItem">Item</label><select id="claimItem"><option value="blankets">Blankets</option><option value="jackets">Jackets</option></select></div>
+            <div class="field"><label for="claimQty">Quantity</label><input id="claimQty" type="number" min="1" value="1" /></div>
+          </div>
+          <div class="btn-row">
+            <button class="b-warm" id="btnClaim" onclick="claimBundle()">Claim bundle</button>
+            <button class="b-ghost" onclick="loadBoard(true)">Refresh</button>
+          </div>
+          <p class="sub" style="margin-top:12px;color:#a6bad8"><strong style="color:#dceaff">Try this:</strong> use “Help now” on a shelter card to auto-fill this form.</p>
+        </div>
+
+        <div class="panel card">
+          <div class="card-h"><div class="card-t"><div class="icon teal">📊</div><div><h3>Live impact snapshot</h3><p class="sub">How relief is moving tonight.</p></div></div></div>
+          <div id="impactSummary" class="list"><div class="empty">Load the demo scenario or add data to see the live snapshot.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel board">
+      <div class="card-h">
+        <div class="card-t"><div class="icon warm">🗺️</div><div><h3>Live relief board</h3><p class="sub">What’s available, what’s needed, and what’s moving.</p></div></div>
+        <button class="b-ghost b-small" onclick="loadBoard(true)">↻ Refresh</button>
+      </div>
+      <div class="board-cols">
+        <div class="board-col"><h4>Collection points <span class="badge" id="pointsCount">0</span></h4><div id="pointsList" class="list"><div class="empty">No collection points yet.</div></div></div>
+        <div class="board-col"><h4>Shelters needing support <span class="badge" id="sheltersCount">0</span></h4><div id="sheltersList" class="list"><div class="empty">No shelters yet.</div></div></div>
+      </div>
+    </section>
+
+    <section class="panel board" style="margin-top:18px">
+      <div class="card-h">
+        <div class="card-t"><div class="icon teal">🚚</div><div><h3>Claim activity</h3><p class="sub">Every claim, delivery, and cancellation.</p></div></div>
+        <span class="badge" id="claimsCount">0 claims</span>
+      </div>
+      <div id="claimsList" class="list"><div class="empty">No claims yet. Claim a bundle to see it here.</div></div>
+    </section>
+
+    <div class="footer">
+      <div>Built for <strong style="color:#ebf3ff">Winter Hacks 2026</strong> · Blanket Run · <span style="color:#b9d5ff">Live on AWS</span></div>
+      <div class="aws"><span>AWS Amplify</span><span>AWS Lambda (Python)</span><span>Amazon DynamoDB</span></div>
     </div>
   </div>
 
   <script>
     // PASTE your Lambda Function URL here (keep the quotes)
     const API_URL = "https://24akho3qqaet445vdr4r3plgam0hcdvy.lambda-url.ap-south-1.on.aws/";
+    const SHARE_URL = "https://blanket-run-nxttie.amplify.app";
 
-    const msgEl = document.getElementById('msg');
-    function setMsg(text, type='') {
-      msgEl.className = 'status' + (type ? ' ' + type : '');
-      msgEl.textContent = text;
+    const toastWrap = document.getElementById('toastWrap');
+    function showToast(message, type='ok', title='') {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<div class="tt">${escapeHtml(title || (type==='error'?'Action needed':'Success'))}</div><div class="tm">${escapeHtml(message)}</div>`;
+      toastWrap.appendChild(el);
+      setTimeout(() => { el.style.opacity='0'; el.style.transform='translateY(-6px)'; setTimeout(()=>el.remove(),180); }, 3400);
     }
 
     async function api(action, payload = {}) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, ...payload })
-      });
-      const data = await res.json().catch(() => ({ ok: false, error: 'Invalid JSON response' }));
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.error || ('Request failed: ' + res.status));
-      }
+      const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action, ...payload}) });
+      const data = await res.json().catch(() => ({ ok:false, error:'Invalid JSON response from server.' }));
+      if (!res.ok || data.ok === false) throw new Error(data.error || ('Request failed: ' + res.status));
       return data;
     }
 
-    function val(id) { return document.getElementById(id).value; }
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function val(id){ return document.getElementById(id).value; }
+    function num(id){ return Number(val(id) || 0); }
+    function escapeHtml(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function setBusy(id,busy,busyText,normalText){ const b=document.getElementById(id); if(!b) return; b.disabled=busy; b.textContent=busy?busyText:normalText; }
+    function pct(part,total){ if(!total||total<=0) return 0; return Math.max(0, Math.min(100, Math.round((part/total)*100))); }
+
+    async function copyText(text, okMsg){
+      try { await navigator.clipboard.writeText(text); showToast(okMsg, 'ok', 'Copied'); }
+      catch { prompt('Copy this:', text); }
+    }
+    function copyLink(){ copyText(SHARE_URL, 'Live app link copied. Share it with your team/judges.'); }
+    function copyDemoScript(){
+      const txt = `Blanket Run (Winter Hacks 2026)\nLive: ${SHARE_URL}\n\nOne moment: On a cold winter night, Riya the volunteer must get blankets to the right shelters, but two volunteers try to claim the same bundle.\n\nDemo: Add a point + shelter, claim a bundle, then open 2 tabs and claim the same last bundle — one succeeds, the other is blocked by a DynamoDB conditional (atomic) transaction.\n\nBuilt on AWS: Amplify (frontend) + Lambda Python (API) + DynamoDB (data).`;
+      copyText(txt, 'Demo script copied.');
     }
 
-    async function loadBoard(showMsg = true) {
-      try {
+    async function loadDemoScenario(){
+      try{
+        setBusy('btnDemo', true, 'Loading demo...', '✨ Load winter demo scenario');
+        await api('create_point', { name:'Community Hall', area:'Sector 12', blankets:2, jackets:3 });
+        await api('create_shelter', { name:'Night Shelter A', area:'Station Road', blanketsNeeded:4, jacketsNeeded:2 });
+        await api('create_shelter', { name:'Riverside Shelter', area:'Old Bridge', blanketsNeeded:2, jacketsNeeded:1 });
+        showToast('Demo scenario loaded: 1 collection point and 2 shelters. Try claiming the last 2 blankets in two tabs!', 'ok', 'Demo ready');
+        await loadBoard(false);
+        document.getElementById('volunteerName').value = 'Riya';
+        document.getElementById('claimQty').value = 2;
+        document.getElementById('claimItem').value = 'blankets';
+      } catch(e){
+        showToast('Could not load demo: ' + e.message, 'error', 'Demo not loaded');
+      } finally {
+        setBusy('btnDemo', false, 'Loading demo...', '✨ Load winter demo scenario');
+      }
+    }
+
+    function prefillClaim(shelterId, item, qty){
+      const shelterSel = document.getElementById('claimShelter');
+      const itemSel = document.getElementById('claimItem');
+      const qtyEl = document.getElementById('claimQty');
+      if ([...shelterSel.options].some(o => o.value === shelterId)) shelterSel.value = shelterId;
+      itemSel.value = item;
+      qtyEl.value = Math.max(1, qty || 1);
+      if(!document.getElementById('volunteerName').value) document.getElementById('volunteerName').value = 'Riya';
+      document.getElementById('claimCard').scrollIntoView({behavior:'smooth', block:'start'});
+      showToast(`Claim form filled for ${item}. Pick a collection point and click "Claim bundle".`, 'ok', 'Ready to claim');
+    }
+
+    async function loadBoard(showMsg=false){
+      try{
         const data = await api('list_board', {});
         renderPoints(data.points || []);
         renderShelters(data.shelters || []);
         renderClaims(data.claims || [], data.points || [], data.shelters || []);
         fillSelects(data.points || [], data.shelters || []);
-        if (showMsg) setMsg('Board updated.', 'ok');
-      } catch (e) {
-        setMsg('Could not load board: ' + e.message, 'error');
+        renderStats(data.points || [], data.shelters || [], data.claims || []);
+        renderImpact(data.points || [], data.shelters || []);
+        document.getElementById('liveText').textContent = 'Live AWS board';
+        if (showMsg) showToast('Board refreshed with latest data.', 'ok', 'Updated');
+      } catch(e){
+        document.getElementById('liveText').textContent = 'Connection issue';
+        showToast('Could not load board: ' + e.message, 'error', 'Could not refresh');
       }
     }
 
-    async function addPoint() {
-      try {
-        setMsg('Adding collection point...');
-        const data = await api('create_point', {
-          name: val('pointName'), area: val('pointArea'),
-          blankets: Number(val('pointBlankets')), jackets: Number(val('pointJackets'))
-        });
-        setMsg(data.msg || 'Point created.', 'ok');
-        document.getElementById('pointName').value = '';
-        document.getElementById('pointArea').value = '';
+    async function addPoint(){
+      try{
+        setBusy('btnAddPoint',true,'Adding...','+ Add collection point');
+        const data = await api('create_point', { name:val('pointName').trim(), area:val('pointArea').trim(), blankets:num('pointBlankets'), jackets:num('pointJackets') });
+        showToast(data.msg || 'Collection point created.', 'ok', 'Point added');
+        document.getElementById('pointName').value=''; document.getElementById('pointArea').value='';
         await loadBoard(false);
-      } catch (e) { setMsg(e.message, 'error'); }
+      } catch(e){ showToast(e.message,'error','Could not add point'); }
+      finally{ setBusy('btnAddPoint',false,'Adding...','+ Add collection point'); }
     }
 
-    async function addShelter() {
-      try {
-        setMsg('Adding shelter need...');
-        const data = await api('create_shelter', {
-          name: val('shelterName'), area: val('shelterArea'),
-          blanketsNeeded: Number(val('shelterBlankets')), jacketsNeeded: Number(val('shelterJackets'))
-        });
-        setMsg(data.msg || 'Shelter created.', 'ok');
-        document.getElementById('shelterName').value = '';
-        document.getElementById('shelterArea').value = '';
+    async function addShelter(){
+      try{
+        setBusy('btnAddShelter',true,'Adding...','+ Add shelter need');
+        const data = await api('create_shelter', { name:val('shelterName').trim(), area:val('shelterArea').trim(), blanketsNeeded:num('shelterBlankets'), jacketsNeeded:num('shelterJackets') });
+        showToast(data.msg || 'Shelter need created.', 'ok', 'Shelter added');
+        document.getElementById('shelterName').value=''; document.getElementById('shelterArea').value='';
         await loadBoard(false);
-      } catch (e) { setMsg(e.message, 'error'); }
+      } catch(e){ showToast(e.message,'error','Could not add shelter'); }
+      finally{ setBusy('btnAddShelter',false,'Adding...','+ Add shelter need'); }
     }
 
-    async function claimBundle() {
-      try {
-        setMsg('Claiming bundle...');
-        const data = await api('claim_bundle', {
-          pointId: val('claimPoint'),
-          shelterId: val('claimShelter'),
-          item: val('claimItem'),
-          qty: Number(val('claimQty')),
-          volunteer: val('volunteerName')
-        });
-        setMsg(data.msg || 'Claimed.', 'ok');
+    async function claimBundle(){
+      try{
+        setBusy('btnClaim',true,'Claiming...','Claim bundle');
+        const data = await api('claim_bundle', { pointId:val('claimPoint'), shelterId:val('claimShelter'), item:val('claimItem'), qty:num('claimQty'), volunteer:val('volunteerName').trim() });
+        showToast(data.msg || 'Bundle claimed successfully.', 'ok', 'Claim confirmed');
         await loadBoard(false);
-      } catch (e) { setMsg(e.message, 'error'); await loadBoard(false); }
-    }
-
-    async function cancelClaim(claimId) {
-      try {
-        setMsg('Cancelling claim...');
-        const data = await api('cancel_claim', { claimId });
-        setMsg(data.msg || 'Cancelled.', 'ok');
+      } catch(e){
+        showToast(e.message, 'error', 'Claim blocked');
         await loadBoard(false);
-      } catch (e) { setMsg(e.message, 'error'); await loadBoard(false); }
+      } finally { setBusy('btnClaim',false,'Claiming...','Claim bundle'); }
     }
 
-    async function markDelivered(claimId) {
-      try {
-        setMsg('Marking delivered...');
-        const data = await api('mark_delivered', { claimId });
-        setMsg(data.msg || 'Delivered.', 'ok');
-        await loadBoard(false);
-      } catch (e) { setMsg(e.message, 'error'); await loadBoard(false); }
+    async function cancelClaim(claimId){
+      try{ const data = await api('cancel_claim', { claimId }); showToast(data.msg || 'Claim cancelled and stock restored.', 'ok', 'Claim cancelled'); await loadBoard(false); }
+      catch(e){ showToast(e.message,'error','Could not cancel'); await loadBoard(false); }
+    }
+    async function markDelivered(claimId){
+      try{ const data = await api('mark_delivered', { claimId }); showToast(data.msg || 'Marked as delivered.', 'ok', 'Delivered'); await loadBoard(false); }
+      catch(e){ showToast(e.message,'error','Could not update'); await loadBoard(false); }
     }
 
-    function renderPoints(points) {
-      const el = document.getElementById('pointsList');
-      if (!points.length) { el.innerHTML = '<p class="muted">No points yet.</p>'; return; }
-      el.innerHTML = points.map(p => `
-        <div class="item">
-          <strong>${escapeHtml(p.name)}</strong> <span class="meta">(${escapeHtml(p.area)})</span>
-          <div class="meta">ID: ${escapeHtml(p.id)}</div>
-          ${['blankets','jackets'].map(item => {
-            const s = p.stock[item] || {available:0,reserved:0};
-            return `<div class="stockline"><span>${item}</span><span><strong>${s.available}</strong> available · ${s.reserved} reserved</span></div>`;
-          }).join('')}
-        </div>
-      `).join('');
+    function renderStats(points, shelters, claims){
+      let blankets=0, jackets=0, sheltersNeeding=0, delivered=0;
+      points.forEach(p => { blankets += Number(p.stock?.blankets?.available||0); jackets += Number(p.stock?.jackets?.available||0); });
+      shelters.forEach(s => {
+        const b=s.needs?.blankets||{}, j=s.needs?.jackets||{};
+        const bRem=Math.max(0, Number(b.needed||0)-Number(b.pledged||0)-Number(b.received||0));
+        const jRem=Math.max(0, Number(j.needed||0)-Number(j.pledged||0)-Number(j.received||0));
+        if (bRem>0 || jRem>0) sheltersNeeding++;
+      });
+      claims.forEach(c => { if(String(c.status).toUpperCase()==='DELIVERED') delivered += Number(c.qty||0); });
+      document.getElementById('statBlankets').textContent = blankets;
+      document.getElementById('statJackets').textContent = jackets;
+      document.getElementById('statShelters').textContent = sheltersNeeding;
+      document.getElementById('statDelivered').textContent = delivered;
     }
 
-    function renderShelters(shelters) {
-      const el = document.getElementById('sheltersList');
-      if (!shelters.length) { el.innerHTML = '<p class="muted">No shelters yet.</p>'; return; }
-      el.innerHTML = shelters.map(s => `
-        <div class="item">
-          <strong>${escapeHtml(s.name)}</strong> <span class="meta">(${escapeHtml(s.area)})</span>
-          <div class="meta">ID: ${escapeHtml(s.id)}</div>
-          ${['blankets','jackets'].map(item => {
-            const n = s.needs[item] || {needed:0,pledged:0,received:0};
-            const remaining = Math.max(0, n.needed - n.pledged - n.received);
-            return `<div class="stockline"><span>${item}</span><span><strong>${remaining}</strong> still needed · ${n.pledged} pledged · ${n.received} received</span></div>`;
-          }).join('')}
-        </div>
-      `).join('');
-    }
-
-    function renderClaims(claims, points, shelters) {
-      const el = document.getElementById('claimsList');
-      if (!claims.length) { el.innerHTML = '<p class="muted">No claims yet.</p>'; return; }
-      const pMap = Object.fromEntries(points.map(p => [p.id, p]));
-      const sMap = Object.fromEntries(shelters.map(s => [s.id, s]));
-      el.innerHTML = claims.map(c => {
-        const pName = pMap[c.pointId]?.name || c.pointId;
-        const sName = sMap[c.shelterId]?.name || c.shelterId;
-        const status = (c.status || '').toLowerCase();
-        const buttons = status === 'claimed'
-          ? `<div class="actions"><button class="small" onclick="markDelivered('${escapeHtml(c.claimId)}')">Mark delivered</button><button class="small" onclick="cancelClaim('${escapeHtml(c.claimId)}')">Cancel</button></div>`
-          : '';
-        return `
-          <div class="item">
-            <div><strong>${escapeHtml(c.volunteer || 'Volunteer')}</strong> claimed <strong>${c.qty} ${escapeHtml(c.item)}</strong></div>
-            <div class="meta">${escapeHtml(pName)} → ${escapeHtml(sName)}</div>
-            <div class="meta">Claim ID: ${escapeHtml(c.claimId)} · <span class="pill ${status}">${escapeHtml(c.status)}</span></div>
-            ${buttons}
-          </div>
-        `;
+    function renderImpact(points, shelters){
+      const el = document.getElementById('impactSummary');
+      if (!points.length && !shelters.length){ el.innerHTML = '<div class="empty">Load the demo scenario or add data to see the live snapshot.</div>'; return; }
+      el.innerHTML = ['blankets','jackets'].map(item => {
+        let available=0, needed=0, pledged=0, received=0;
+        points.forEach(p => { available += Number(p.stock?.[item]?.available||0); });
+        shelters.forEach(s => { const n=s.needs?.[item]||{}; needed+=Number(n.needed||0); pledged+=Number(n.pledged||0); received+=Number(n.received||0); });
+        const remaining=Math.max(0, needed-pledged-received), covered=Math.max(0, needed-remaining), progress=pct(covered,needed);
+        const label=item[0].toUpperCase()+item.slice(1), color=item==='blankets'?'warm':'teal';
+        return `<div class="item"><div class="res-h"><span><strong>${label}</strong></span><span>${covered}/${needed||0} covered</span></div><div class="bar"><i class="${color}" style="width:${progress}%"></i></div><div class="res-f">${available} available now · ${pledged} pledged · ${remaining} still needed</div></div>`;
       }).join('');
     }
 
-    function fillSelects(points, shelters) {
-      const pointSel = document.getElementById('claimPoint');
-      const shelterSel = document.getElementById('claimShelter');
-      const prevPoint = pointSel.value;
-      const prevShelter = shelterSel.value;
-      pointSel.innerHTML = points.length ? points.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.area)})</option>`).join('') : '<option value="">No points yet</option>';
-      shelterSel.innerHTML = shelters.length ? shelters.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.area)})</option>`).join('') : '<option value="">No shelters yet</option>';
-      if ([...pointSel.options].some(o => o.value === prevPoint)) pointSel.value = prevPoint;
-      if ([...shelterSel.options].some(o => o.value === prevShelter)) shelterSel.value = prevShelter;
+    function renderPoints(points){
+      const el=document.getElementById('pointsList'); document.getElementById('pointsCount').textContent=points.length;
+      if(!points.length){ el.innerHTML='<div class="empty">No collection points yet. Add one or load the demo scenario.</div>'; return; }
+      el.innerHTML = points.map(p => `
+        <div class="item">
+          <div class="item-top"><div><p class="item-name">${escapeHtml(p.name||'Collection point')}</p><div class="item-meta">📍 ${escapeHtml(p.area||'Unknown area')}</div></div><div class="chip">ID: ${escapeHtml(p.id)}</div></div>
+          ${['blankets','jackets'].map(item => { const s=p.stock?.[item]||{available:0,reserved:0}; const a=Number(s.available||0), r=Number(s.reserved||0), total=a+r; const progress=pct(a,total||a||1); const label=item[0].toUpperCase()+item.slice(1); const color=item==='blankets'?'warm':'teal';
+            return `<div class="res"><div class="res-h"><span>${label}</span><span><strong>${a}</strong> available</span></div><div class="bar"><i class="${color}" style="width:${progress}%"></i></div><div class="res-f">${r} reserved for delivery</div></div>`; }).join('')}
+        </div>`).join('');
     }
 
-    loadBoard();
+    function renderShelters(shelters){
+      const el=document.getElementById('sheltersList'); document.getElementById('sheltersCount').textContent=shelters.length;
+      if(!shelters.length){ el.innerHTML='<div class="empty">No shelters yet. Add a shelter need or load the demo scenario.</div>'; return; }
+      el.innerHTML = shelters.map(s => {
+        // pick most needed item for quick action
+        const b=s.needs?.blankets||{needed:0,pledged:0,received:0}; const j=s.needs?.jackets||{needed:0,pledged:0,received:0};
+        const bRem=Math.max(0,Number(b.needed||0)-Number(b.pledged||0)-Number(b.received||0));
+        const jRem=Math.max(0,Number(j.needed||0)-Number(j.pledged||0)-Number(j.received||0));
+        const suggestItem = bRem >= jRem ? 'blankets' : 'jackets';
+        const suggestQty = Math.max(1, bRem >= jRem ? bRem : jRem);
+        const canHelp = (bRem+jRem) > 0;
+        return `
+        <div class="item">
+          <div class="item-top"><div><p class="item-name">${escapeHtml(s.name||'Shelter')}</p><div class="item-meta">📍 ${escapeHtml(s.area||'Unknown area')}</div></div><div class="chip">ID: ${escapeHtml(s.id)}</div></div>
+          ${['blankets','jackets'].map(item => { const n=s.needs?.[item]||{needed:0,pledged:0,received:0}; const needed=Number(n.needed||0), pledged=Number(n.pledged||0), received=Number(n.received||0); const remaining=Math.max(0,needed-pledged-received); const covered=Math.max(0,needed-remaining); const progress=pct(covered,needed); const label=item[0].toUpperCase()+item.slice(1); const color = remaining===0 && needed>0 ? 'good' : (item==='blankets'?'warm':'teal'); const statusText = needed===0 ? 'No request logged' : (remaining===0 ? 'Fully covered ✅' : `${remaining} still needed`);
+            return `<div class="res"><div class="res-h"><span>${label}</span><span><strong>${statusText}</strong></span></div><div class="bar"><i class="${color}" style="width:${progress}%"></i></div><div class="res-f">${pledged} pledged · ${received} received · ${needed} total requested</div></div>`; }).join('')}
+          <div class="btn-row">${canHelp ? `<button class="b-teal b-small" onclick="prefillClaim('${escapeHtml(s.id)}','${suggestItem}',${suggestQty})">🤝 Help now</button>` : `<span class="badge">🎉 This shelter is covered</span>`}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderClaims(claims, points, shelters){
+      const el=document.getElementById('claimsList'); document.getElementById('claimsCount').textContent=`${claims.length} claim${claims.length===1?'':'s'}`;
+      if(!claims.length){ el.innerHTML='<div class="empty">No claims yet. Claim a bundle to see activity here.</div>'; return; }
+      const pMap=Object.fromEntries(points.map(p=>[p.id,p])); const sMap=Object.fromEntries(shelters.map(s=>[s.id,s]));
+      el.innerHTML = claims.map(c => {
+        const pName=pMap[c.pointId]?.name || c.pointId || 'Unknown point';
+        const sName=sMap[c.shelterId]?.name || c.shelterId || 'Unknown shelter';
+        const status=String(c.status||'').toLowerCase();
+        const pillClass=status==='delivered'?'delivered':status==='cancelled'?'cancelled':'claimed';
+        const statusLabel=status==='delivered'?'✅ Delivered':status==='cancelled'?'✕ Cancelled':'⏳ Claimed';
+        const when=c.ts?new Date(Number(c.ts)*1000).toLocaleString():'';
+        const msg = `${c.volunteer||'A volunteer'} is delivering ${c.qty} ${c.item} from ${pName} to ${sName}.`;
+        const actions = status==='claimed'
+          ? `<div class="claim-actions"><button class="b-small b-good" onclick="markDelivered('${escapeHtml(c.claimId)}')">Mark delivered</button><button class="b-small b-danger" onclick="cancelClaim('${escapeHtml(c.claimId)}')">Cancel</button><button class="b-small b-ghost" onclick="copyText(\`${escapeHtml(msg).replace(/`/g,'')}\`,'Claim update copied.')">Copy update</button></div>`
+          : `<div class="claim-actions"><span class="muted-pill">No actions</span></div>`;
+        return `<div class="claim"><div><p class="claim-title"><span class="qty">${escapeHtml(c.qty)} ${escapeHtml(c.item)}</span> claimed by ${escapeHtml(c.volunteer||'Volunteer')}</p><div class="claim-route">📦 ${escapeHtml(pName)} &nbsp;→&nbsp; 🏠 ${escapeHtml(sName)}</div><div class="claim-meta"><span class="status-pill ${pillClass}">${statusLabel}</span><span class="muted-pill">ID: ${escapeHtml(c.claimId)}</span>${when?`<span class="muted-pill">${escapeHtml(when)}</span>`:''}</div></div>${actions}</div>`;
+      }).join('');
+    }
+
+    function fillSelects(points, shelters){
+      const pointSel=document.getElementById('claimPoint'); const shelterSel=document.getElementById('claimShelter');
+      const prevP=pointSel.value, prevS=shelterSel.value;
+      pointSel.innerHTML = points.length ? points.map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${escapeHtml(p.area)})</option>`).join('') : '<option value="">No collection points yet</option>';
+      shelterSel.innerHTML = shelters.length ? shelters.map(s=>`<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.area)})</option>`).join('') : '<option value="">No shelters yet</option>';
+      if ([...pointSel.options].some(o=>o.value===prevP)) pointSel.value=prevP;
+      if ([...shelterSel.options].some(o=>o.value===prevS)) shelterSel.value=prevS;
+    }
+
+    loadBoard(false);
+    setInterval(() => loadBoard(false), 15000);
   </script>
 </body>
 </html>
