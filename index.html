@@ -177,17 +177,32 @@
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
-    async function loadBoard() {
-  try {
-    const data = await api('list_board', {});
-    renderPoints(data.points || []);
-    renderShelters(data.shelters || []);
-    renderClaims(data.claims || [], data.points || [], data.shelters || []);
-    fillSelects(data.points || [], data.shelters || []);
-  } catch (e) {
-    setMsg('Could not load board: ' + e.message, 'error');
-  }
-}
+    async function loadBoard(showMsg = true) {
+      try {
+        const data = await api('list_board', {});
+        renderPoints(data.points || []);
+        renderShelters(data.shelters || []);
+        renderClaims(data.claims || [], data.points || [], data.shelters || []);
+        fillSelects(data.points || [], data.shelters || []);
+        if (showMsg) setMsg('Board updated.', 'ok');
+      } catch (e) {
+        setMsg('Could not load board: ' + e.message, 'error');
+      }
+    }
+
+    async function addPoint() {
+      try {
+        setMsg('Adding collection point...');
+        const data = await api('create_point', {
+          name: val('pointName'), area: val('pointArea'),
+          blankets: Number(val('pointBlankets')), jackets: Number(val('pointJackets'))
+        });
+        setMsg(data.msg || 'Point created.', 'ok');
+        document.getElementById('pointName').value = '';
+        document.getElementById('pointArea').value = '';
+        await loadBoard(false);
+      } catch (e) { setMsg(e.message, 'error'); }
+    }
 
     async function addShelter() {
       try {
@@ -199,7 +214,7 @@
         setMsg(data.msg || 'Shelter created.', 'ok');
         document.getElementById('shelterName').value = '';
         document.getElementById('shelterArea').value = '';
-        await loadBoard();
+        await loadBoard(false);
       } catch (e) { setMsg(e.message, 'error'); }
     }
 
@@ -214,8 +229,8 @@
           volunteer: val('volunteerName')
         });
         setMsg(data.msg || 'Claimed.', 'ok');
-        await loadBoard();
-      } catch (e) { setMsg(e.message, 'error'); await loadBoard(); }
+        await loadBoard(false);
+      } catch (e) { setMsg(e.message, 'error'); await loadBoard(false); }
     }
 
     async function cancelClaim(claimId) {
@@ -223,8 +238,8 @@
         setMsg('Cancelling claim...');
         const data = await api('cancel_claim', { claimId });
         setMsg(data.msg || 'Cancelled.', 'ok');
-        await loadBoard();
-      } catch (e) { setMsg(e.message, 'error'); await loadBoard(); }
+        await loadBoard(false);
+      } catch (e) { setMsg(e.message, 'error'); await loadBoard(false); }
     }
 
     async function markDelivered(claimId) {
@@ -232,8 +247,8 @@
         setMsg('Marking delivered...');
         const data = await api('mark_delivered', { claimId });
         setMsg(data.msg || 'Delivered.', 'ok');
-        await loadBoard();
-      } catch (e) { setMsg(e.message, 'error'); await loadBoard(); }
+        await loadBoard(false);
+      } catch (e) { setMsg(e.message, 'error'); await loadBoard(false); }
     }
 
     function renderPoints(points) {
@@ -299,19 +314,6 @@
       shelterSel.innerHTML = shelters.length ? shelters.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.area)})</option>`).join('') : '<option value="">No shelters yet</option>';
       if ([...pointSel.options].some(o => o.value === prevPoint)) pointSel.value = prevPoint;
       if ([...shelterSel.options].some(o => o.value === prevShelter)) shelterSel.value = prevShelter;
-    }
-
-    async function loadBoard() {
-      try {
-        const data = await api('list_board', {});
-        renderPoints(data.points || []);
-        renderShelters(data.shelters || []);
-        renderClaims(data.claims || [], data.points || [], data.shelters || []);
-        fillSelects(data.points || [], data.shelters || []);
-        setMsg('Board updated.', 'ok');
-      } catch (e) {
-        setMsg('Could not load board: ' + e.message, 'error');
-      }
     }
 
     loadBoard();
