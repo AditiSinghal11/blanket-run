@@ -4,141 +4,179 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Blanket Run | Cold-Night Relief Board</title>
+  <meta name="description" content="Blanket Run matches donated blankets and jackets to shelters on cold winter nights. Built on AWS." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root{
-      --bg:#0a1020; --bg2:#121c34; --panel:#121c31f2; --panel2:#17233d;
-      --line:#2a3a5f; --line2:#3a527f; --ink:#eff5ff; --muted:#aab9d6;
-      --warm:#ffbf69; --warm2:#ff8f42; --teal:#4ee0cf; --teal2:#1fb7a8;
-      --rose:#ff7f95; --good:#66d79a; --blue:#8cc2ff;
-      --shadow:0 14px 40px rgba(0,0,0,.32); --r:20px;
+      --bg:#090f1d; --bg2:#111a30; --panel:#121c32f2; --panel2:#17233d;
+      --line:#283a60; --line2:#3b5785; --ink:#f1f6ff; --muted:#aab9d8;
+      --warm:#ffbf69; --warm2:#ff8c42; --teal:#55e2d1; --good:#6fdaa0; --blue:#8cc2ff; --rose:#ff7f96;
+      --shadow:0 16px 44px rgba(0,0,0,.34); --r:22px;
     }
     *{box-sizing:border-box}
-    body{margin:0;font-family:"DM Sans",system-ui,Arial,sans-serif;color:var(--ink);background:
-      radial-gradient(900px 420px at 8% -5%, #2a4d8a55, transparent 60%),
-      radial-gradient(700px 380px at 92% 0%, #13806f44, transparent 60%),
-      linear-gradient(180deg,#09101f 0%,#0d1629 50%,#0a1020 100%);min-height:100vh;overflow-x:hidden}
-    .snow,.snow:before,.snow:after{position:fixed;inset:-200px 0 0 0;content:"";pointer-events:none;background-image:
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:"DM Sans",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;overflow-x:hidden}
+    /* ambient background */
+    .bg{position:fixed;inset:0;z-index:-3;background:
+      radial-gradient(1000px 500px at 10% -10%, #2a4f9455, transparent 60%),
+      radial-gradient(800px 420px at 90% 5%, #14806f40, transparent 60%),
+      radial-gradient(500px 300px at 50% 80%, #ff9f2f14, transparent 70%),
+      linear-gradient(180deg,#080e1c 0%,#0d1629 45%,#090f1d 100%)}
+    .glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:-2;left:50%;top:20%;
+      transform:translate(-50%,-50%);background:radial-gradient(circle, rgba(255,191,105,.18) 0%, rgba(85,226,209,.08) 35%, transparent 70%);filter:blur(10px);transition:transform .15s linear}
+    .snow,.snow:before,.snow:after{position:fixed;inset:-220px 0 0 0;content:"";pointer-events:none;z-index:-1;background-image:
       radial-gradient(2px 2px at 20px 30px,#fff8,transparent),
-      radial-gradient(2px 2px at 100px 80px,#fff6,transparent),
-      radial-gradient(1.5px 1.5px at 160px 120px,#fff7,transparent),
-      radial-gradient(2px 2px at 60px 160px,#fffa,transparent);
-      background-size:220px 220px;animation:snow 18s linear infinite;opacity:.35}
-    .snow:before{animation-duration:26s;opacity:.22;transform:translateX(40px)}
-    .snow:after{animation-duration:34s;opacity:.16;transform:translateX(-30px)}
-    @keyframes snow{to{transform:translateY(220px)}}
-    .wrap{max-width:1320px;margin:0 auto;padding:24px 16px 56px;position:relative}
+      radial-gradient(2px 2px at 110px 90px,#fff6,transparent),
+      radial-gradient(1.5px 1.5px at 170px 130px,#fff7,transparent),
+      radial-gradient(2px 2px at 70px 170px,#fffa,transparent);
+      background-size:240px 240px;animation:snow 20s linear infinite;opacity:.32}
+    .snow:before{animation-duration:30s;opacity:.2;transform:translateX(40px)}
+    .snow:after{animation-duration:40s;opacity:.14;transform:translateX(-30px)}
+    @keyframes snow{to{transform:translateY(240px)}}
+
+    .wrap{max-width:1320px;margin:0 auto;padding:24px 16px 64px;position:relative}
     h1,h2,h3,h4{font-family:"Sora",system-ui,sans-serif;margin:0}
+    a{color:inherit}
+
+    /* nav */
     .top{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
     .brand{display:flex;gap:12px;align-items:center}
-    .logo{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#ffd28a,#ff8f42);box-shadow:0 10px 24px rgba(255,143,66,.28)}
+    .logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:27px;
+      background:linear-gradient(135deg,#ffd28a,#ff8c42);box-shadow:0 10px 26px rgba(255,140,66,.28);transform:rotate(-6deg)}
     .brand p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
     .top-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-    .pill-live{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;border-radius:999px;background:#101a31;border:1px solid var(--line2);font-size:.86rem}
-    .dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 6px rgba(102,215,154,.12);animation:pulse 1.8s infinite}
-    @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(102,215,154,0)}100%{box-shadow:0 0 0 0 rgba(102,215,154,0)}}
-    .panel{background:linear-gradient(180deg,rgba(23,35,61,.94),rgba(13,21,40,.94));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
-    .hero{display:grid;grid-template-columns:1.35fr .95fr;gap:18px;margin-bottom:18px}
-    .hero-main{padding:28px;position:relative;overflow:hidden}
-    .hero-main:after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffd28a55,#ff8f4200 72%)}
-    .eyebrow{display:inline-flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;background:#182a4a;border:1px solid #35507f;color:#d5e8ff;font-size:.8rem;font-weight:700;margin-bottom:14px}
-    .hero h2{font-size:clamp(1.9rem,4.2vw,3.2rem);line-height:1.08;letter-spacing:-.03em;max-width:860px}
-    .hero h2 .warm{color:#ffd08a}
-    .hero p{color:var(--muted);font-size:1.02rem;line-height:1.75;max-width:800px;margin:14px 0 0}
-    .story{margin-top:18px;padding:14px 16px;border-radius:16px;background:#101a2f;border:1px solid #30476f;color:#dbe8fb;display:flex;gap:12px}
-    .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-    .hero-side{padding:22px}
-    .hero-side p{color:var(--muted);font-size:.92rem;line-height:1.65;margin:8px 0 14px}
+    .live{display:inline-flex;gap:8px;align-items:center;padding:10px 14px;border-radius:999px;background:#101a31;border:1px solid var(--line2);font-size:.86rem}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 6px rgba(111,218,160,.12);animation:pulse 1.8s infinite}
+    @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(111,218,160,0)}100%{box-shadow:0 0 0 0 rgba(111,218,160,0)}}
+
+    .panel{background:linear-gradient(180deg,rgba(23,35,62,.94),rgba(13,21,41,.94));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+
+    /* hero */
+    .hero{display:grid;grid-template-columns:1.35fr .95fr;gap:18px;margin-bottom:18px;min-height:72vh;align-items:stretch}
+    .hero-main{padding:34px 30px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+    .hero-main:before{content:"";position:absolute;inset:auto -80px -80px auto;width:320px;height:320px;border-radius:50%;
+      background:radial-gradient(circle at 30% 30%, #ffd28a66, #ff8c4200 70%)}
+    .hero-main:after{content:"WINTER NIGHTS";position:absolute;right:18px;bottom:10px;font-family:"Sora",sans-serif;font-size:72px;font-weight:800;letter-spacing:.06em;color:#ffffff06;line-height:1;pointer-events:none}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;background:#182a4a;border:1px solid #365282;color:#d8eaff;font-size:.8rem;font-weight:700;margin-bottom:16px;width:fit-content}
+    .hero h2{font-size:clamp(2rem,4.8vw,3.7rem);line-height:1.04;letter-spacing:-.04em;max-width:900px}
+    .hero h2 .warm{color:#ffd08a;position:relative}
+    .hero p{color:var(--muted);font-size:1.06rem;line-height:1.8;max-width:760px;margin:18px 0 0}
+    .story{margin-top:22px;padding:16px 18px;border-radius:16px;background:#101a30;border:1px solid #314a73;color:#dce9fc;display:flex;gap:12px;max-width:820px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;align-items:center}
+    .hint{color:#9fb3d3;font-size:.86rem;margin-top:14px}
+    .hero-side{padding:24px;display:flex;flex-direction:column;justify-content:center}
+    .hero-side p{color:var(--muted);font-size:.93rem;line-height:1.7;margin:8px 0 16px}
     .steps{display:grid;gap:10px}
-    .step{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed #314666}
+    .step{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed #324868}
     .step:last-child{border-bottom:none;padding-bottom:0}
-    .step-n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#1a2d4d;border:1px solid #3a5a86;color:#a7d6ff;font-weight:800;font-size:.8rem;flex:0 0 auto}
-    .step b{display:block;font-size:.92rem;margin-bottom:2px}
-    .step span{color:var(--muted);font-size:.83rem;line-height:1.5}
+    .step-n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#1a2e50;border:1px solid #3c5d8b;color:#aad8ff;font-weight:800;font-size:.8rem;flex:0 0 auto}
+    .step b{display:block;font-size:.93rem;margin-bottom:2px}
+    .step span{color:var(--muted);font-size:.84rem;line-height:1.55}
+    .aws-strip{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+    .aws-strip span{padding:7px 10px;border-radius:999px;background:#121d35;border:1px solid #314a73;color:#d3e4fb;font-size:.75rem;font-weight:700}
+
+    /* stats */
     .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
-    .stat{padding:18px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,#17233f,#121c33);box-shadow:var(--shadow)}
+    .stat{padding:20px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,#182440,#121c34);box-shadow:var(--shadow);transition:transform .2s}
+    .stat:hover{transform:translateY(-3px)}
     .stat-l{color:var(--muted);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-    .stat-v{font-size:2rem;font-weight:800;margin-top:8px;letter-spacing:-.03em}
-    .stat-n{margin-top:6px;color:#9fb2ce;font-size:.82rem}
-    .stat.warm .stat-v{color:#ffd08a}.stat.teal .stat-v{color:#86ece1}.stat.blue .stat-v{color:#b1d6ff}.stat.good .stat-v{color:#98e8be}
+    .stat-v{font-size:2.1rem;font-weight:800;margin-top:8px;letter-spacing:-.03em}
+    .stat-n{margin-top:6px;color:#9fb2cf;font-size:.82rem}
+    .stat.warm .stat-v{color:#ffd08a}.stat.teal .stat-v{color:#8beee3}.stat.blue .stat-v{color:#b4d8ff}.stat.good .stat-v{color:#9ae9c0}
+
+    /* layout */
     .main{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
     .stack{display:grid;gap:18px}
-    .card{padding:20px}
+    .card{padding:22px}
     .card-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap}
     .card-t{display:flex;gap:12px;align-items:flex-start}
-    .icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#1a2a47;border:1px solid #34527e;flex:0 0 auto}
-    .icon.warm{background:#3a2a14;border-color:#6b4a1f}.icon.teal{background:#132f35;border-color:#26656a}.icon.rose{background:#3a1d27;border-color:#6f3548}
-    .sub{margin:4px 0 0;color:var(--muted);font-size:.88rem;line-height:1.55}
+    .icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:#1a2a48;border:1px solid #35537f;flex:0 0 auto}
+    .icon.warm{background:#3b2a14;border-color:#704d20}.icon.teal{background:#132f36;border-color:#28686e}.icon.rose{background:#3b1d28;border-color:#73374a}
+    .sub{margin:4px 0 0;color:var(--muted);font-size:.88rem;line-height:1.6}
     .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .field{display:flex;flex-direction:column;gap:6px}
     .field.full{grid-column:1/-1}
-    label{font-size:.82rem;font-weight:700;color:#d8e6fb}
-    input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid #365075;background:#0f1930;color:var(--ink);font:inherit;outline:none;transition:.18s border,.18s box-shadow}
-    input::placeholder{color:#8193b2}
-    input:focus,select:focus{border-color:#68bbff;box-shadow:0 0 0 4px rgba(104,187,255,.12)}
+    label{font-size:.82rem;font-weight:700;color:#dce9fd}
+    input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid #375078;background:#0f1930;color:var(--ink);font:inherit;outline:none;transition:.18s border,.18s box-shadow,.18s transform}
+    input::placeholder{color:#8294b4}
+    input:focus,select:focus{border-color:#6dbfff;box-shadow:0 0 0 4px rgba(109,191,255,.12)}
     .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-    button{border:none;font:inherit;cursor:pointer;border-radius:12px;padding:12px 16px;font-weight:800;transition:.18s transform,.18s opacity,.18s box-shadow}
-    button:hover{transform:translateY(-1px)} button:active{transform:translateY(0)}
-    .b-warm{background:linear-gradient(135deg,var(--warm),var(--warm2));color:#2a1700;box-shadow:0 8px 18px rgba(255,143,66,.2)}
-    .b-teal{background:linear-gradient(135deg,#58e2d4,#22b8aa);color:#052c2a;box-shadow:0 8px 18px rgba(78,224,207,.16)}
-    .b-ghost{background:#162540;color:#e7f0ff;border:1px solid #39537d}
+    button{border:none;font:inherit;cursor:pointer;border-radius:12px;padding:12px 16px;font-weight:800;transition:.18s transform,.18s box-shadow,.18s opacity}
+    button:hover{transform:translateY(-2px)} button:active{transform:translateY(0)}
+    .b-warm{background:linear-gradient(135deg,var(--warm),var(--warm2));color:#2a1600;box-shadow:0 10px 20px rgba(255,140,66,.22)}
+    .b-teal{background:linear-gradient(135deg,#60e6d7,#24baa9);color:#052c2a;box-shadow:0 10px 20px rgba(85,226,209,.16)}
+    .b-ghost{background:#162541;color:#e9f2ff;border:1px solid #3a5580}
     .b-small{padding:8px 11px;font-size:.8rem;border-radius:10px;font-weight:700}
-    .b-danger{background:#3a1f2a;color:#ffd7de;border:1px solid #6f3a4a}
-    .b-good{background:#183628;color:#dbffe9;border:1px solid #317054}
-    .board{padding:20px;margin-top:18px}
+    .b-danger{background:#3b1f2b;color:#ffd8df;border:1px solid #733c4c}
+    .b-good{background:#183729;color:#dcffea;border:1px solid #337357}
+
+    /* board */
+    .board{padding:22px;margin-top:18px}
     .board-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    .board-col h4{margin:0 0 10px;font-size:.95rem;color:#deebff;display:flex;align-items:center;gap:8px}
-    .badge{font-size:.72rem;padding:4px 8px;border-radius:999px;background:#182743;border:1px solid #334b72;color:#bed3ef}
+    .board-col h4{margin:0 0 10px;font-size:.96rem;color:#e0ecff;display:flex;align-items:center;gap:8px}
+    .badge{font-size:.72rem;padding:4px 8px;border-radius:999px;background:#182744;border:1px solid #344d74;color:#bfd4f0}
     .list{display:grid;gap:12px}
-    .empty{padding:22px 16px;border:1px dashed #3a527a;border-radius:14px;color:#98abc8;text-align:center;background:#0f1930;font-size:.9rem;line-height:1.6}
-    .item{padding:14px;border-radius:16px;background:#111c33;border:1px solid #2b3c5e;transition:.18s border,.18s transform}
-    .item:hover{border-color:#4a6998}
+    .empty{padding:24px 16px;border:1px dashed #3b547d;border-radius:16px;color:#9aadc9;text-align:center;background:#0f1930;font-size:.9rem;line-height:1.7}
+    .item{padding:15px;border-radius:16px;background:#111c33;border:1px solid #2c3d60;transition:.2s border,.2s transform,.2s box-shadow}
+    .item:hover{border-color:#4d6fa0;transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.18)}
     .item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
-    .item-name{font-weight:800;font-size:.98rem;margin:0}
+    .item-name{font-weight:800;font-size:.99rem;margin:0}
     .item-meta{color:var(--muted);font-size:.8rem;margin-top:3px}
-    .chip{font-size:.7rem;color:#a2b8d8;background:#182743;border:1px solid #314a71;padding:5px 8px;border-radius:999px;white-space:nowrap}
+    .chip{font-size:.7rem;color:#a4badb;background:#182744;border:1px solid #324b73;padding:5px 8px;border-radius:999px;white-space:nowrap}
     .res{margin-top:10px}
-    .res-h{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;margin-bottom:6px;color:#d9e8fb}
-    .res-h span:last-child{color:#b2cae8}
-    .bar{height:9px;background:#223250;border-radius:999px;overflow:hidden;border:1px solid #314665}
-    .bar>i{display:block;height:100%;width:0%;border-radius:999px;transition:width .5s ease}
-    .bar .warm{background:linear-gradient(90deg,#ffc06a,#ff8f42)}
-    .bar .teal{background:linear-gradient(90deg,#6ae8da,#2ab8aa)}
-    .bar .good{background:linear-gradient(90deg,#83e9b0,#46c07a)}
-    .res-f{margin-top:5px;font-size:.74rem;color:#97aac9}
-    .claim{padding:14px;border-radius:16px;background:#111c33;border:1px solid #2b3c5e;display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+    .res-h{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;margin-bottom:6px;color:#dbe9fc}
+    .res-h span:last-child{color:#b4cceb}
+    .bar{height:10px;background:#223251;border-radius:999px;overflow:hidden;border:1px solid #324767}
+    .bar>i{display:block;height:100%;width:0%;border-radius:999px;transition:width .6s ease}
+    .bar .warm{background:linear-gradient(90deg,#ffc06a,#ff8c42)}
+    .bar .teal{background:linear-gradient(90deg,#6de9db,#2ab8aa)}
+    .bar .good{background:linear-gradient(90deg,#86ebb3,#49c27d)}
+    .res-f{margin-top:5px;font-size:.74rem;color:#99abc9}
+
+    .claim{padding:15px;border-radius:16px;background:#111c33;border:1px solid #2c3d60;display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
     .claim-title{font-weight:800;margin:0;font-size:.96rem;line-height:1.45}
     .claim-title .qty{color:#ffd08a}
-    .claim-route{margin-top:6px;color:#ccdaee;font-size:.84rem}
+    .claim-route{margin-top:6px;color:#cfddf2;font-size:.84rem}
     .claim-meta{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .status-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:.72rem;font-weight:800}
-    .status-pill.claimed{background:#3a2d12;color:#ffd98f;border:1px solid #745720}
-    .status-pill.delivered{background:#163525;color:#a0f2c2;border:1px solid #2f6f4e}
-    .status-pill.cancelled{background:#3a1f28;color:#ffc4cd;border:1px solid #733b4a}
-    .muted-pill{background:#182743;color:#b9cce8;border:1px solid #334c73;padding:5px 10px;border-radius:999px;font-size:.72rem}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:.72rem;font-weight:800}
+    .pill.claimed{background:#3b2d12;color:#ffda90;border:1px solid #775922}
+    .pill.delivered{background:#163626;color:#a2f3c4;border:1px solid #317252}
+    .pill.cancelled{background:#3b1f29;color:#ffc5cf;border:1px solid #763d4c}
+    .muted-pill{background:#182744;color:#bacdea;border:1px solid #344e75;padding:5px 10px;border-radius:999px;font-size:.72rem}
     .claim-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+    /* toasts */
     .toast-wrap{position:fixed;top:18px;right:18px;width:min(420px,calc(100vw - 36px));display:grid;gap:10px;z-index:60}
-    .toast{padding:14px 16px;border-radius:14px;border:1px solid #36527f;background:#14213bf2;backdrop-filter:blur(8px);box-shadow:0 10px 24px rgba(0,0,0,.28);animation:tin .2s ease}
-    .toast.ok{border-color:#307a58;background:#122a20f2}
-    .toast.error{border-color:#7d3d4d;background:#2a1720f2}
+    .toast{padding:14px 16px;border-radius:14px;border:1px solid #375380;background:#14213bf5;backdrop-filter:blur(8px);box-shadow:0 10px 24px rgba(0,0,0,.28);animation:tin .2s ease}
+    .toast.ok{border-color:#327d5b;background:#122a20f5}
+    .toast.error{border-color:#804050;background:#2a1720f5}
     .toast .tt{font-weight:800;font-size:.84rem;margin-bottom:4px}
-    .toast .tm{font-size:.86rem;line-height:1.55;color:#ebf2ff}
+    .toast .tm{font-size:.86rem;line-height:1.55;color:#ecf3ff}
     @keyframes tin{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
-    .footer{margin-top:20px;padding:16px 4px;color:#96aacb;font-size:.83rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+    /* reveal on scroll */
+    .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease, transform .7s ease}
+    .reveal.show{opacity:1;transform:translateY(0)}
+
+    .footer{margin-top:22px;padding:18px 4px;color:#98accd;font-size:.84rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
     .aws{display:flex;gap:8px;flex-wrap:wrap}
-    .aws span{padding:6px 10px;border-radius:999px;background:#121d34;border:1px solid #31486f;color:#d2e3f9;font-size:.75rem;font-weight:700}
-    @media (max-width:1100px){.hero,.main,.board-cols{grid-template-columns:1fr}}
-    @media (max-width:800px){.stats,.form{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}}
-    @media (max-width:560px){.stats{grid-template-columns:1fr}.claim{flex-direction:column}.claim-actions{justify-content:flex-start}}
+    .aws span{padding:6px 10px;border-radius:999px;background:#121d35;border:1px solid #324a72;color:#d5e5fb;font-size:.75rem;font-weight:700}
+
+    @media (max-width:1100px){.hero,.main,.board-cols{grid-template-columns:1fr}.hero{min-height:auto}}
+    @media (max-width:800px){.stats{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}}
+    @media (max-width:560px){.stats{grid-template-columns:1fr}.claim{flex-direction:column}.claim-actions{justify-content:flex-start}.hero-main{padding:24px}.hero h2{font-size:2rem}}
   </style>
 </head>
 <body>
+  <div class="bg"></div>
+  <div class="glow" id="glow"></div>
   <div class="snow"></div>
   <div class="toast-wrap" id="toastWrap"></div>
+
   <div class="wrap">
-    <div class="top">
+    <div class="top reveal">
       <div class="brand">
         <div class="logo">🧣</div>
         <div>
@@ -147,48 +185,51 @@
         </div>
       </div>
       <div class="top-actions">
-        <div class="pill-live"><span class="dot"></span><span id="liveText">Live AWS board</span></div>
+        <div class="live"><span class="dot"></span><span id="liveText">Live on AWS</span></div>
         <button class="b-ghost b-small" onclick="copyLink()">🔗 Copy live link</button>
         <button class="b-ghost b-small" onclick="loadBoard(true)">↻ Refresh</button>
       </div>
     </div>
 
     <section class="hero">
-      <div class="panel hero-main">
+      <div class="panel hero-main reveal">
         <div class="eyebrow">❄️ Winter Hacks 2026 · One person, one winter moment</div>
-        <h2>Get the <span class="warm">right warmth</span> to the right shelter, tonight.</h2>
-        <p>On freezing winter nights, volunteers collect blankets and jackets fast — but coordination breaks. Blanket Run is a live board that matches stock to real shelter needs, with claim tracking that stays accurate even when two volunteers act at once.</p>
+        <h2>On a cold night, <span class="warm">every blanket</span> should reach the right shelter.</h2>
+        <p>Winter relief drives move fast — and coordination breaks. Two volunteers claim the same bundle, one shelter goes without. Blanket Run is a live board that matches donated blankets and jackets to real shelter needs, with claims that stay accurate when it matters most.</p>
         <div class="story">
           <div style="font-size:22px;line-height:1">🚐</div>
-          <div><strong>Riya’s moment:</strong> she’s a volunteer on a cold-night blanket drive. One shelter is short, another has extras — and two volunteers try to claim the same bundle. Blanket Run blocks the double-claim so no shelter is left waiting.</div>
+          <div><strong>Riya’s moment:</strong> she’s a volunteer on a cold winter night. One shelter is short, another has extras — and two people try to claim the same bundle. Blanket Run blocks the double-claim so no shelter is left waiting.</div>
         </div>
         <div class="hero-actions">
-          <button class="b-warm" onclick="loadDemoScenario()" id="btnDemo">✨ Load winter demo scenario</button>
-          <button class="b-ghost" onclick="copyDemoScript()">📋 Copy demo script</button>
+          <button class="b-warm" onclick="scrollToBoard()">See the live board ↓</button>
+          <button class="b-ghost" onclick="loadDemoScenario()" id="btnDemo">✨ Load demo scenario</button>
         </div>
+        <div class="hint">Tip: load the demo, then open this page in 2 tabs and claim the same last bundle to see the hard part in action.</div>
       </div>
-      <div class="panel hero-side">
-        <h3>How it works (no digging around)</h3>
-        <p>Everything is on this one screen. Add stock, add needs, claim a bundle, and track delivery.</p>
+
+      <div class="panel hero-side reveal">
+        <h3>How it works</h3>
+        <p>Everything on one screen. No confusing navigation — add, claim, deliver.</p>
         <div class="steps">
           <div class="step"><div class="step-n">1</div><div><b>Add stock & needs</b><span>Log collection points and tonight’s shelter requests.</span></div></div>
           <div class="step"><div class="step-n">2</div><div><b>Claim a bundle</b><span>A volunteer reserves blankets/jackets for a shelter.</span></div></div>
-          <div class="step"><div class="step-n">3</div><div><b>Deliver safely</b><span>Mark delivered or cancel. DynamoDB keeps counts accurate.</span></div></div>
+          <div class="step"><div class="step-n">3</div><div><b>Deliver safely</b><span>Mark delivered or cancel. Counts stay accurate.</span></div></div>
         </div>
-        <div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:#101a2f;border:1px solid #30476f;color:#cfe0fb;font-size:.84rem;line-height:1.6">
-          <strong style="color:#ffd08a">Hard-part demo:</strong> open this link in 2 tabs, try claiming the same last bundle — one succeeds, the other is blocked.
+        <div class="aws-strip">
+          <span>AWS Amplify</span><span>AWS Lambda (Python)</span><span>Amazon DynamoDB</span>
         </div>
+        <p style="margin-top:14px;font-size:.82rem;color:#9eb2d1">Live on AWS cloud. DynamoDB conditional transactions prevent double-claims.</p>
       </div>
     </section>
 
-    <section class="stats">
+    <section class="stats reveal" id="statsSection">
       <div class="stat warm"><div class="stat-l">Blankets available</div><div class="stat-v" id="statBlankets">0</div><div class="stat-n">Ready at collection points</div></div>
       <div class="stat teal"><div class="stat-l">Jackets available</div><div class="stat-v" id="statJackets">0</div><div class="stat-n">Ready for pickup</div></div>
       <div class="stat blue"><div class="stat-l">Shelters needing help</div><div class="stat-v" id="statShelters">0</div><div class="stat-n">With unmet winter needs</div></div>
       <div class="stat good"><div class="stat-l">Items delivered</div><div class="stat-v" id="statDelivered">0</div><div class="stat-n">Marked as received</div></div>
     </section>
 
-    <section class="main">
+    <section class="main reveal" id="boardSection">
       <div class="stack">
         <div class="panel card">
           <div class="card-h"><div class="card-t"><div class="icon warm">📦</div><div><h3>Add collection point</h3><p class="sub">Where donations are available right now.</p></div></div></div>
@@ -217,7 +258,7 @@
         <div class="panel card" id="claimCard">
           <div class="card-h">
             <div class="card-t"><div class="icon rose">🤝</div><div><h3>Claim a delivery bundle</h3><p class="sub">Reserve stock for a shelter. Double-claims are blocked atomically.</p></div></div>
-            <span class="badge">⚡ DynamoDB atomic protection</span>
+            <span class="badge">⚡ Atomic protection</span>
           </div>
           <div class="form">
             <div class="field full"><label for="volunteerName">Volunteer name</label><input id="volunteerName" placeholder="e.g., Riya" /></div>
@@ -230,7 +271,7 @@
             <button class="b-warm" id="btnClaim" onclick="claimBundle()">Claim bundle</button>
             <button class="b-ghost" onclick="loadBoard(true)">Refresh</button>
           </div>
-          <p class="sub" style="margin-top:12px;color:#a6bad8"><strong style="color:#dceaff">Try this:</strong> use “Help now” on a shelter card to auto-fill this form.</p>
+          <p class="sub" style="margin-top:12px;color:#a8bbda"><strong style="color:#deebff">Easy way:</strong> click “Help now” on a shelter card to auto-fill this form.</p>
         </div>
 
         <div class="panel card">
@@ -240,45 +281,72 @@
       </div>
     </section>
 
-    <section class="panel board">
+    <section class="panel board reveal">
       <div class="card-h">
         <div class="card-t"><div class="icon warm">🗺️</div><div><h3>Live relief board</h3><p class="sub">What’s available, what’s needed, and what’s moving.</p></div></div>
         <button class="b-ghost b-small" onclick="loadBoard(true)">↻ Refresh</button>
       </div>
       <div class="board-cols">
-        <div class="board-col"><h4>Collection points <span class="badge" id="pointsCount">0</span></h4><div id="pointsList" class="list"><div class="empty">No collection points yet.</div></div></div>
-        <div class="board-col"><h4>Shelters needing support <span class="badge" id="sheltersCount">0</span></h4><div id="sheltersList" class="list"><div class="empty">No shelters yet.</div></div></div>
+        <div class="board-col"><h4>Collection points <span class="badge" id="pointsCount">0</span></h4><div id="pointsList" class="list"><div class="empty">No collection points yet. Add one or load the demo scenario.</div></div></div>
+        <div class="board-col"><h4>Shelters needing support <span class="badge" id="sheltersCount">0</span></h4><div id="sheltersList" class="list"><div class="empty">No shelters yet. Add one or load the demo scenario.</div></div></div>
       </div>
     </section>
 
-    <section class="panel board" style="margin-top:18px">
+    <section class="panel board reveal" style="margin-top:18px">
       <div class="card-h">
-        <div class="card-t"><div class="icon teal">🚚</div><div><h3>Claim activity</h3><p class="sub">Every claim, delivery, and cancellation.</p></div></div>
+        <div class="card-t"><div class="icon teal">🚚</div><div><h3>Claim activity</h3><p class="sub">Every claim, delivery, and cancellation — tracked live.</p></div></div>
         <span class="badge" id="claimsCount">0 claims</span>
       </div>
-      <div id="claimsList" class="list"><div class="empty">No claims yet. Claim a bundle to see it here.</div></div>
+      <div id="claimsList" class="list"><div class="empty">No claims yet. Claim a bundle to see activity here.</div></div>
     </section>
 
-    <div class="footer">
-      <div>Built for <strong style="color:#ebf3ff">Winter Hacks 2026</strong> · Blanket Run · <span style="color:#b9d5ff">Live on AWS</span></div>
+    <div class="footer reveal">
+      <div>Built for <strong style="color:#edf4ff">Winter Hacks 2026</strong> · Blanket Run · <span style="color:#b9d6ff">Live on AWS</span></div>
       <div class="aws"><span>AWS Amplify</span><span>AWS Lambda (Python)</span><span>Amazon DynamoDB</span></div>
     </div>
   </div>
 
   <script>
-    // PASTE your Lambda Function URL here (keep the quotes)
+    // ====== CONFIG ======
     const API_URL = "https://24akho3qqaet445vdr4r3plgam0hcdvy.lambda-url.ap-south-1.on.aws/";
     const SHARE_URL = "https://blanket-run-nxttie.amplify.app";
 
+    // ====== UI EFFECTS (safe, no external libs) ======
+    const glow = document.getElementById('glow');
+    window.addEventListener('pointermove', (e) => {
+      glow.style.transform = `translate(${e.clientX - window.innerWidth/2}px, ${e.clientY - window.innerHeight/3}px)`;
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('show'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    function scrollToBoard(){ document.getElementById('boardSection').scrollIntoView({behavior:'smooth', block:'start'}); }
+
+    // ====== TOASTS ======
     const toastWrap = document.getElementById('toastWrap');
     function showToast(message, type='ok', title='') {
       const el = document.createElement('div');
       el.className = `toast ${type}`;
       el.innerHTML = `<div class="tt">${escapeHtml(title || (type==='error'?'Action needed':'Success'))}</div><div class="tm">${escapeHtml(message)}</div>`;
       toastWrap.appendChild(el);
-      setTimeout(() => { el.style.opacity='0'; el.style.transform='translateY(-6px)'; setTimeout(()=>el.remove(),180); }, 3400);
+      setTimeout(() => { el.style.opacity='0'; el.style.transform='translateY(-6px)'; setTimeout(()=>el.remove(),180); }, 3600);
     }
 
+    // ====== HELPERS ======
+    function val(id){ return document.getElementById(id).value; }
+    function num(id){ return Number(val(id) || 0); }
+    function escapeHtml(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function setBusy(id,busy,busyText,normalText){ const b=document.getElementById(id); if(!b) return; b.disabled=busy; b.textContent=busy?busyText:normalText; }
+    function pct(part,total){ if(!total||total<=0) return 0; return Math.max(0, Math.min(100, Math.round((part/total)*100))); }
+
+    async function copyLink(){
+      try { await navigator.clipboard.writeText(SHARE_URL); showToast('Live app link copied. Share it with your team or judges.', 'ok', 'Link copied'); }
+      catch { prompt('Copy this link:', SHARE_URL); }
+    }
+
+    // ====== API ======
     async function api(action, payload = {}) {
       const res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action, ...payload}) });
       const data = await res.json().catch(() => ({ ok:false, error:'Invalid JSON response from server.' }));
@@ -286,37 +354,23 @@
       return data;
     }
 
-    function val(id){ return document.getElementById(id).value; }
-    function num(id){ return Number(val(id) || 0); }
-    function escapeHtml(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function setBusy(id,busy,busyText,normalText){ const b=document.getElementById(id); if(!b) return; b.disabled=busy; b.textContent=busy?busyText:normalText; }
-    function pct(part,total){ if(!total||total<=0) return 0; return Math.max(0, Math.min(100, Math.round((part/total)*100))); }
-
-    async function copyText(text, okMsg){
-      try { await navigator.clipboard.writeText(text); showToast(okMsg, 'ok', 'Copied'); }
-      catch { prompt('Copy this:', text); }
-    }
-    function copyLink(){ copyText(SHARE_URL, 'Live app link copied. Share it with your team/judges.'); }
-    function copyDemoScript(){
-      const txt = `Blanket Run (Winter Hacks 2026)\nLive: ${SHARE_URL}\n\nOne moment: On a cold winter night, Riya the volunteer must get blankets to the right shelters, but two volunteers try to claim the same bundle.\n\nDemo: Add a point + shelter, claim a bundle, then open 2 tabs and claim the same last bundle — one succeeds, the other is blocked by a DynamoDB conditional (atomic) transaction.\n\nBuilt on AWS: Amplify (frontend) + Lambda Python (API) + DynamoDB (data).`;
-      copyText(txt, 'Demo script copied.');
-    }
-
+    // ====== DEMO SCENARIO (real API calls) ======
     async function loadDemoScenario(){
       try{
-        setBusy('btnDemo', true, 'Loading demo...', '✨ Load winter demo scenario');
+        setBusy('btnDemo', true, 'Loading demo...', '✨ Load demo scenario');
         await api('create_point', { name:'Community Hall', area:'Sector 12', blankets:2, jackets:3 });
         await api('create_shelter', { name:'Night Shelter A', area:'Station Road', blanketsNeeded:4, jacketsNeeded:2 });
         await api('create_shelter', { name:'Riverside Shelter', area:'Old Bridge', blanketsNeeded:2, jacketsNeeded:1 });
-        showToast('Demo scenario loaded: 1 collection point and 2 shelters. Try claiming the last 2 blankets in two tabs!', 'ok', 'Demo ready');
-        await loadBoard(false);
         document.getElementById('volunteerName').value = 'Riya';
         document.getElementById('claimQty').value = 2;
         document.getElementById('claimItem').value = 'blankets';
+        await loadBoard(false);
+        showToast('Demo loaded. Now open this page in 2 tabs and claim the same last 2 blankets to see the double-claim blocked.', 'ok', 'Demo ready');
+        scrollToBoard();
       } catch(e){
         showToast('Could not load demo: ' + e.message, 'error', 'Demo not loaded');
       } finally {
-        setBusy('btnDemo', false, 'Loading demo...', '✨ Load winter demo scenario');
+        setBusy('btnDemo', false, 'Loading demo...', '✨ Load demo scenario');
       }
     }
 
@@ -329,9 +383,10 @@
       qtyEl.value = Math.max(1, qty || 1);
       if(!document.getElementById('volunteerName').value) document.getElementById('volunteerName').value = 'Riya';
       document.getElementById('claimCard').scrollIntoView({behavior:'smooth', block:'start'});
-      showToast(`Claim form filled for ${item}. Pick a collection point and click "Claim bundle".`, 'ok', 'Ready to claim');
+      showToast(`Form filled for ${item}. Pick a collection point and click "Claim bundle".`, 'ok', 'Ready to claim');
     }
 
+    // ====== BOARD LOAD ======
     async function loadBoard(showMsg=false){
       try{
         const data = await api('list_board', {});
@@ -341,7 +396,7 @@
         fillSelects(data.points || [], data.shelters || []);
         renderStats(data.points || [], data.shelters || [], data.claims || []);
         renderImpact(data.points || [], data.shelters || []);
-        document.getElementById('liveText').textContent = 'Live AWS board';
+        document.getElementById('liveText').textContent = 'Live on AWS';
         if (showMsg) showToast('Board refreshed with latest data.', 'ok', 'Updated');
       } catch(e){
         document.getElementById('liveText').textContent = 'Connection issue';
@@ -349,6 +404,7 @@
       }
     }
 
+    // ====== ACTIONS ======
     async function addPoint(){
       try{
         setBusy('btnAddPoint',true,'Adding...','+ Add collection point');
@@ -387,11 +443,13 @@
       try{ const data = await api('cancel_claim', { claimId }); showToast(data.msg || 'Claim cancelled and stock restored.', 'ok', 'Claim cancelled'); await loadBoard(false); }
       catch(e){ showToast(e.message,'error','Could not cancel'); await loadBoard(false); }
     }
+
     async function markDelivered(claimId){
       try{ const data = await api('mark_delivered', { claimId }); showToast(data.msg || 'Marked as delivered.', 'ok', 'Delivered'); await loadBoard(false); }
       catch(e){ showToast(e.message,'error','Could not update'); await loadBoard(false); }
     }
 
+    // ====== RENDER ======
     function renderStats(points, shelters, claims){
       let blankets=0, jackets=0, sheltersNeeding=0, delivered=0;
       points.forEach(p => { blankets += Number(p.stock?.blankets?.available||0); jackets += Number(p.stock?.jackets?.available||0); });
@@ -434,9 +492,8 @@
 
     function renderShelters(shelters){
       const el=document.getElementById('sheltersList'); document.getElementById('sheltersCount').textContent=shelters.length;
-      if(!shelters.length){ el.innerHTML='<div class="empty">No shelters yet. Add a shelter need or load the demo scenario.</div>'; return; }
+      if(!shelters.length){ el.innerHTML='<div class="empty">No shelters yet. Add one or load the demo scenario.</div>'; return; }
       el.innerHTML = shelters.map(s => {
-        // pick most needed item for quick action
         const b=s.needs?.blankets||{needed:0,pledged:0,received:0}; const j=s.needs?.jackets||{needed:0,pledged:0,received:0};
         const bRem=Math.max(0,Number(b.needed||0)-Number(b.pledged||0)-Number(b.received||0));
         const jRem=Math.max(0,Number(j.needed||0)-Number(j.pledged||0)-Number(j.received||0));
@@ -464,11 +521,10 @@
         const pillClass=status==='delivered'?'delivered':status==='cancelled'?'cancelled':'claimed';
         const statusLabel=status==='delivered'?'✅ Delivered':status==='cancelled'?'✕ Cancelled':'⏳ Claimed';
         const when=c.ts?new Date(Number(c.ts)*1000).toLocaleString():'';
-        const msg = `${c.volunteer||'A volunteer'} is delivering ${c.qty} ${c.item} from ${pName} to ${sName}.`;
         const actions = status==='claimed'
-          ? `<div class="claim-actions"><button class="b-small b-good" onclick="markDelivered('${escapeHtml(c.claimId)}')">Mark delivered</button><button class="b-small b-danger" onclick="cancelClaim('${escapeHtml(c.claimId)}')">Cancel</button><button class="b-small b-ghost" onclick="copyText(\`${escapeHtml(msg).replace(/`/g,'')}\`,'Claim update copied.')">Copy update</button></div>`
+          ? `<div class="claim-actions"><button class="b-small b-good" onclick="markDelivered('${escapeHtml(c.claimId)}')">Mark delivered</button><button class="b-small b-danger" onclick="cancelClaim('${escapeHtml(c.claimId)}')">Cancel</button></div>`
           : `<div class="claim-actions"><span class="muted-pill">No actions</span></div>`;
-        return `<div class="claim"><div><p class="claim-title"><span class="qty">${escapeHtml(c.qty)} ${escapeHtml(c.item)}</span> claimed by ${escapeHtml(c.volunteer||'Volunteer')}</p><div class="claim-route">📦 ${escapeHtml(pName)} &nbsp;→&nbsp; 🏠 ${escapeHtml(sName)}</div><div class="claim-meta"><span class="status-pill ${pillClass}">${statusLabel}</span><span class="muted-pill">ID: ${escapeHtml(c.claimId)}</span>${when?`<span class="muted-pill">${escapeHtml(when)}</span>`:''}</div></div>${actions}</div>`;
+        return `<div class="claim"><div><p class="claim-title"><span class="qty">${escapeHtml(c.qty)} ${escapeHtml(c.item)}</span> claimed by ${escapeHtml(c.volunteer||'Volunteer')}</p><div class="claim-route">📦 ${escapeHtml(pName)} &nbsp;→&nbsp; 🏠 ${escapeHtml(sName)}</div><div class="claim-meta"><span class="pill ${pillClass}">${statusLabel}</span><span class="muted-pill">ID: ${escapeHtml(c.claimId)}</span>${when?`<span class="muted-pill">${escapeHtml(when)}</span>`:''}</div></div>${actions}</div>`;
       }).join('');
     }
 
@@ -481,6 +537,7 @@
       if ([...shelterSel.options].some(o=>o.value===prevS)) shelterSel.value=prevS;
     }
 
+    // init
     loadBoard(false);
     setInterval(() => loadBoard(false), 15000);
   </script>
